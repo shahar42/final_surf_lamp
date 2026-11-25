@@ -1,5 +1,5 @@
 from utils.helpers import get_hours_status_for_user
-from shared_config import LED_THEMES
+from shared_config import LED_THEMES, MPS_TO_KNOTS
 
 def convert_wind_direction(degrees):
     """Convert wind direction from degrees to compass direction"""
@@ -19,7 +19,7 @@ def get_core_context(user_data, conditions_data):
     if conditions_data:
         wave_height = f"{conditions_data.wave_height_m:.1f}m" if conditions_data.wave_height_m else "N/A"
         wave_period = f"{conditions_data.wave_period_s:.1f}s" if conditions_data.wave_period_s else "N/A"
-        wind_speed = f"{conditions_data.wind_speed_mps:.1f} m/s ({conditions_data.wind_speed_mps * 1.94384:.1f} knots)" if conditions_data.wind_speed_mps else "N/A"
+        wind_speed = f"{conditions_data.wind_speed_mps:.1f} m/s ({conditions_data.wind_speed_mps * MPS_TO_KNOTS:.1f} knots)" if conditions_data.wind_speed_mps else "N/A"
         wind_dir = convert_wind_direction(conditions_data.wind_direction_deg) if conditions_data.wind_direction_deg else "N/A"
         status = "Online"
     else:

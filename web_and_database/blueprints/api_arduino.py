@@ -10,7 +10,7 @@ import os
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, make_response
 from data_base import SessionLocal, Arduino, Location, User, ErrorReport
-from shared_config import DEFAULT_WIND_THRESHOLD_KNOTS
+from shared_config import DEFAULT_WIND_THRESHOLD_KNOTS, MPS_TO_KNOTS
 from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
@@ -151,7 +151,7 @@ def calculate_thresholds(qr: ArduinoQueryResult):
 
     This allows range alerts (e.g., "alert only if waves 1m-3m") on old devices without firmware changes.
     """
-    current_wind_knots = (qr.wind_speed_mps * 1.944) if qr.location.wind_speed_mps else None
+    current_wind_knots = (qr.wind_speed_mps * MPS_TO_KNOTS) if qr.location.wind_speed_mps else None
 
     effective_wave_threshold_m = calculate_effective_threshold(
         current_value=qr.location.wave_height_m,

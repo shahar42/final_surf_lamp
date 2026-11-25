@@ -104,10 +104,7 @@ const DashboardConfig = {
 
     // Unit Conversions
     CONVERSIONS: {
-        METERS_TO_FEET: METERS_TO_FEET,
-        KNOTS_TO_MPH: 1.15078,
-        KNOTS_TO_MPS: 0.514444,     // 1 knot = 0.514444 m/s
-        MPS_TO_MPH: 2.237           // 1 m/s = 2.237 mph
+        METERS_TO_FEET: METERS_TO_FEET
     },
 
     // LED Calculation Formulas (matching Arduino exactly)

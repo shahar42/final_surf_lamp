@@ -417,7 +417,7 @@
 
         // Check thresholds
         const waveThresholdExceeded = data.wave_height_cm > data.wave_threshold_cm;
-        const windThresholdExceeded = data.wind_speed_mps > (data.wind_speed_threshold_knots / 1.944);
+        const windThresholdExceeded = data.wind_speed_mps > (data.wind_speed_threshold_knots / MPS_TO_KNOTS);
 
         isBlinking = waveThresholdExceeded || windThresholdExceeded;
 
@@ -425,7 +425,7 @@
 
         // Update status
         const waveM = (data.wave_height_cm / 100).toFixed(1);
-        const windKts = (data.wind_speed_mps * 1.944).toFixed(1);
+        const windKts = (data.wind_speed_mps * MPS_TO_KNOTS).toFixed(1);
         statusText.textContent = `Wave: ${waveM}m | Wind: ${windKts}kts | Period: ${data.wave_period_s.toFixed(1)}s`;
     }
 

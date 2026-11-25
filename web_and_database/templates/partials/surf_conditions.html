@@ -30,7 +30,7 @@
             <!-- Wind Speed -->
             {{ condition_card(
                 'icons/wind_speed_new.png',
-                data.conditions.wind_speed_mps * 1.94384,
+                data.conditions.wind_speed_mps * MPS_TO_KNOTS,
                 'kts',
                 'Wind'
             ) }}
