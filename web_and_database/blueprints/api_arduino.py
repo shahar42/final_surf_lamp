@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, make_response
 from data_base import SessionLocal, Arduino, Location, User, ErrorReport
 from shared_config import DEFAULT_WIND_THRESHOLD_KNOTS
-from utils.helpers import is_quiet_hours, is_off_hours, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
+from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
 from config import BRIGHTNESS_LEVELS, STALE_DATA_THRESHOLD
@@ -135,17 +135,7 @@ def update_arduino_timestamp(arduino_id, is_physical):
 
 def get_hours_status(qr: ArduinoQueryResult):
     """Check quiet/off hours status for a user's location."""
-    quiet_hours_active = is_quiet_hours(
-        qr.user_location,
-        getattr(qr.user, 'quiet_times_enabled', True)
-    )
-    off_hours_active = is_off_hours(
-        qr.user_location,
-        getattr(qr.user, 'off_time_start', None),
-        getattr(qr.user, 'off_time_end', None),
-        getattr(qr.user, 'off_times_enabled', False)
-    )
-    return quiet_hours_active, off_hours_active
+    return get_hours_status_for_user(qr.user)
 
 
 def calculate_thresholds(qr: ArduinoQueryResult):
@@ -585,16 +575,7 @@ def get_arduino_settings(arduino_id):
             arduino, user = result
 
             # Check quiet/off hours status
-            quiet_hours_active = is_quiet_hours(
-                user.location,
-                getattr(user, 'quiet_times_enabled', True)
-            )
-            off_hours_active = is_off_hours(
-                user.location,
-                getattr(user, 'off_time_start', None),
-                getattr(user, 'off_time_end', None),
-                getattr(user, 'off_times_enabled', False)
-            )
+            quiet_hours_active, off_hours_active = get_hours_status_for_user(user)
 
             # Get location coordinates for autonomous calculations
             location_data = LOCATION_COORDS.get(user.location)

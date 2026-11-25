@@ -137,3 +137,36 @@ class TestHoursLogic:
         assert get_current_tz_offset("Nonexistent Spot") == 2
         assert get_current_tz_offset("") == 2
         assert get_current_tz_offset(None) == 2
+
+
+@pytest.mark.unit
+class TestHoursStatusForUser:
+    """get_hours_status_for_user is the one mapping from user settings to hours status;
+    the lamp endpoints and the chat bot must agree on it."""
+    LOCATION = "Hilton Beach (Tel Aviv)"
+
+    def user(self, **settings):
+        from types import SimpleNamespace
+        defaults = dict(location=self.LOCATION, quiet_times_enabled=True,
+                        off_time_start=None, off_time_end=None, off_times_enabled=False)
+        return SimpleNamespace(**{**defaults, **settings})
+
+    @freeze_time("2026-01-15 21:00:00")  # 23:00 Israel
+    def test_quiet_hours_respect_user_toggle(self, mock_location_timezones):
+        from utils.helpers import get_hours_status_for_user
+        assert get_hours_status_for_user(self.user()) == (True, False)
+        assert get_hours_status_for_user(self.user(quiet_times_enabled=False)) == (False, False)
+
+    @freeze_time("2026-01-15 21:00:00")  # 23:00 Israel
+    def test_off_hours_from_user_settings(self, mock_location_timezones):
+        from utils.helpers import get_hours_status_for_user
+        user = self.user(off_times_enabled=True, off_time_start=time(22, 0), off_time_end=time(6, 0))
+        assert get_hours_status_for_user(user) == (True, True)
+
+    @freeze_time("2026-01-15 21:00:00")  # 23:00 Israel
+    def test_chat_bot_reports_night_mode_off_when_user_disabled_it(self, mock_location_timezones):
+        from chat_logic import get_core_context
+        context = get_core_context(self.user(quiet_times_enabled=False, wave_threshold_m=1.0,
+                                             wind_threshold_knots=15.0, theme='classic_surf'),
+                                   None)
+        assert "Night Mode: Inactive" in context

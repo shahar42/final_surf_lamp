@@ -1,10 +1,5 @@
-import logging
-from datetime import datetime
-import pytz
-from data_base import LOCATION_TIMEZONES
+from utils.helpers import get_hours_status_for_user
 from shared_config import LED_THEMES
-
-logger = logging.getLogger(__name__)
 
 def convert_wind_direction(degrees):
     """Convert wind direction from degrees to compass direction"""
@@ -15,28 +10,6 @@ def convert_wind_direction(degrees):
                  "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
     index = round(degrees / 22.5) % 16
     return directions[index]
-
-def is_quiet_hours(user_location, quiet_start_hour=22, quiet_end_hour=6):
-    """
-    Check if current time in user's location is within quiet hours.
-    """
-    if not user_location or user_location not in LOCATION_TIMEZONES:
-        return False
-
-    try:
-        timezone_str = LOCATION_TIMEZONES[user_location]
-        local_tz = pytz.timezone(timezone_str)
-        current_time = datetime.now(local_tz)
-        current_hour = current_time.hour
-
-        if quiet_start_hour > quiet_end_hour:
-            return current_hour >= quiet_start_hour or current_hour < quiet_end_hour
-        else:
-            return quiet_start_hour <= current_hour < quiet_end_hour
-
-    except Exception as e:
-        logger.warning(f"Error checking quiet hours for {user_location}: {e}")
-        return False
 
 # --- Context Module Functions ---
 
@@ -53,7 +26,7 @@ def get_core_context(user_data, conditions_data):
         wave_height = wave_period = wind_speed = wind_dir = "N/A"
         status = "No data (offline or recently registered)"
 
-    in_quiet_hours = is_quiet_hours(user_data.location)
+    in_quiet_hours, _ = get_hours_status_for_user(user_data)
     night_mode_status = "Active" if in_quiet_hours else "Inactive"
 
     return f"""**USER'S SURF LAMP DATA:**

@@ -173,6 +173,27 @@ def is_off_hours(user_location, off_time_start, off_time_end, off_times_enabled)
         logger.warning(f"Error checking off hours for {user_location}: {e}")
         return False
 
+
+def get_hours_status_for_user(user):
+    """
+    Quiet/off hours status for a user, from their location and settings.
+    The one place that maps user settings to is_quiet_hours / is_off_hours.
+
+    Returns:
+        tuple: (quiet_hours_active, off_hours_active)
+    """
+    quiet_hours_active = is_quiet_hours(
+        user.location,
+        getattr(user, 'quiet_times_enabled', True)
+    )
+    off_hours_active = is_off_hours(
+        user.location,
+        getattr(user, 'off_time_start', None),
+        getattr(user, 'off_time_end', None),
+        getattr(user, 'off_times_enabled', False)
+    )
+    return quiet_hours_active, off_hours_active
+
 def convert_wind_direction(degrees):
     """Convert wind direction from degrees to compass direction"""
     if degrees is None:
