@@ -16,7 +16,7 @@ from config import BRIGHTNESS_LEVELS
 
 # Add parent directory to path to import shared_config
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import MULTI_SOURCE_LOCATIONS, DEFAULT_WIND_THRESHOLD_KNOTS
+from shared_config import MULTI_SOURCE_LOCATIONS, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -69,7 +69,7 @@ class User(Base):
     wave_threshold_m = Column(Float, nullable=True, default=1.0)
     wave_threshold_max_m = Column(Float, nullable=True, default=2.0)
     wind_threshold_knots = Column(Float, nullable=True, default=DEFAULT_WIND_THRESHOLD_KNOTS)
-    wind_threshold_max_knots = Column(Float, nullable=True, default=32.0)
+    wind_threshold_max_knots = Column(Float, nullable=True, default=DEFAULT_WIND_THRESHOLD_MAX_KNOTS)
     is_admin = Column(Boolean, default=False, nullable=False)
     off_time_start = Column(Time, nullable=True)
     off_time_end = Column(Time, nullable=True)

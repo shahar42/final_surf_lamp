@@ -1,6 +1,0 @@
-{# LED themes from shared_config.LED_THEMES, for pages that preview LED colours. Include before scripts that use LedThemes. #}
-<script>
-    window.LED_THEMES = {{ LED_THEMES | tojson }};
-    window.DEFAULT_LED_THEME = {{ DEFAULT_LED_THEME | tojson }};
-</script>
-<script src="{{ url_for('static', filename='js/led-themes.js') }}"></script>

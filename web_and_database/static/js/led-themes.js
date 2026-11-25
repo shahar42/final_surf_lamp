@@ -2,7 +2,7 @@
  * LED Themes
  * Display helpers for the LED colour themes. The themes themselves are defined once,
  * in shared_config.LED_THEMES (FastLED CHSV per strip, matching the lamp firmware),
- * and injected as window.LED_THEMES by partials/led_themes_script.html.
+ * and injected as window.LED_THEMES by partials/shared_config_script.html.
  */
 
 const LedThemes = {

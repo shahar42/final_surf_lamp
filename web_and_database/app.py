@@ -29,8 +29,10 @@ def create_app():
     # Register filters
     app.jinja_env.filters['wind_direction'] = convert_wind_direction
 
-    # LED themes for every template (see partials/led_themes_script.html)
+    # Shared values for every template (see partials/shared_config_script.html)
     from shared_config import LED_THEMES, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS
+    from config import THRESHOLD_LIMITS
+    app.jinja_env.globals['THRESHOLD_LIMITS'] = THRESHOLD_LIMITS
     app.jinja_env.globals['LED_THEMES'] = LED_THEMES
     app.jinja_env.globals['DEFAULT_LED_THEME'] = DEFAULT_LED_THEME
     app.jinja_env.globals['DEFAULT_WIND_THRESHOLD_KNOTS'] = DEFAULT_WIND_THRESHOLD_KNOTS

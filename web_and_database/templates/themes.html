@@ -148,7 +148,7 @@
         <div id="theme-status" class="text-white/80 text-sm"></div>
     </div>
 
-    {% include 'partials/led_themes_script.html' %}
+    {% include 'partials/shared_config_script.html' %}
     <script>
         const ledThemes = Object.entries(LedThemes.all).map(([id, theme]) => ({ id, ...theme }));
 

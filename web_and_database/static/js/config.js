@@ -3,6 +3,8 @@
  * Centralized configuration for all magic numbers and constants
  */
 
+const METERS_TO_FEET = 3.28084;
+
 const DashboardConfig = {
     // LED Hardware Configuration
     LED: {
@@ -85,16 +87,16 @@ const DashboardConfig = {
     ),
 
     // Form Validation Limits
+    // Threshold slider limits come from config.THRESHOLD_LIMITS (partials/shared_config_script.html);
+    // feet are derived from meters and rounded to whole feet for the slider.
     LIMITS: {
-        WAVE_THRESHOLD_MIN_METERS: 0.0,
-        WAVE_THRESHOLD_MAX_METERS: 3.0,
-        WAVE_THRESHOLD_MIN_FEET: 0.0,
-        WAVE_THRESHOLD_MAX_FEET: 10.0,
+        WAVE_THRESHOLD_MIN_METERS: window.THRESHOLD_LIMITS.WAVE_MIN,
+        WAVE_THRESHOLD_MAX_METERS: window.THRESHOLD_LIMITS.WAVE_MAX,
+        WAVE_THRESHOLD_MIN_FEET: Math.round(window.THRESHOLD_LIMITS.WAVE_MIN * METERS_TO_FEET),
+        WAVE_THRESHOLD_MAX_FEET: Math.round(window.THRESHOLD_LIMITS.WAVE_MAX * METERS_TO_FEET),
 
-        WIND_THRESHOLD_MIN_KNOTS: 1,
-        WIND_THRESHOLD_MAX_KNOTS: 40,
-        WIND_THRESHOLD_MIN_MPH: 1,
-        WIND_THRESHOLD_MAX_MPH: 46,
+        WIND_THRESHOLD_MIN_KNOTS: window.THRESHOLD_LIMITS.WIND_MIN,
+        WIND_THRESHOLD_MAX_KNOTS: window.THRESHOLD_LIMITS.WIND_MAX,
 
         ERROR_DESCRIPTION_MAX_LENGTH: 1000,
         CHAT_MESSAGE_MAX_LENGTH: 500
@@ -102,7 +104,7 @@ const DashboardConfig = {
 
     // Unit Conversions
     CONVERSIONS: {
-        METERS_TO_FEET: 3.28084,
+        METERS_TO_FEET: METERS_TO_FEET,
         KNOTS_TO_MPH: 1.15078,
         KNOTS_TO_MPS: 0.514444,     // 1 knot = 0.514444 m/s
         MPS_TO_MPH: 2.237           // 1 m/s = 2.237 mph
