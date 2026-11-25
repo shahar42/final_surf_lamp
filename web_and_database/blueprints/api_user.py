@@ -14,6 +14,7 @@ from utils.decorators import login_required
 from utils.rate_limit import check_location_change_limit, record_location_change
 from utils.threshold_logic import validate_threshold_range
 from data_base import SessionLocal, User, update_user_location
+from shared_config import LED_THEMES
 
 logger = logging.getLogger(__name__)
 
@@ -205,11 +206,7 @@ def update_led_theme():
         theme_id = data.get('theme_id')
         user_id = session.get('user_id')
 
-        valid_themes = [
-            'classic_surf', 'vibrant_mix', 'tropical_paradise', 'ocean_sunset', 'electric_vibes'
-        ]
-
-        if theme_id not in valid_themes:
+        if theme_id not in LED_THEMES:
             return {'success': False, 'message': 'Invalid LED theme selected'}, 400
 
         db = SessionLocal()

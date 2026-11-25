@@ -96,6 +96,40 @@ except ImportError:
         "Sokolov Beach (Nahariya)"
     ]
 
+# LED colour themes - single source for the backend: theme validation, dashboard
+# previews (injected into templates as LED_THEMES) and the chat bot.
+# Colours are FastLED CHSV values (0-255 each) per strip and must match
+# firmware/src/Themes.cpp in the ocean_pulse repo, which is what the lamp displays
+# (guarded by tests/unit/test_led_themes_match_firmware.py).
+DEFAULT_LED_THEME = 'classic_surf'
+LED_THEMES = {
+    'classic_surf': {
+        'name': 'Classic Surf',
+        'description': 'Blue waves, white wind, yellow period',
+        'wave': [160, 255, 200], 'wind': [0, 50, 255], 'period': [60, 255, 200],
+    },
+    'vibrant_mix': {
+        'name': 'Vibrant Mix',
+        'description': 'Purple waves, green wind, blue period',
+        'wave': [240, 255, 200], 'wind': [85, 255, 200], 'period': [160, 255, 200],
+    },
+    'tropical_paradise': {
+        'name': 'Tropical Paradise',
+        'description': 'Green waves, cyan wind, magenta period',
+        'wave': [85, 255, 200], 'wind': [140, 255, 200], 'period': [200, 255, 200],
+    },
+    'ocean_sunset': {
+        'name': 'Ocean Sunset',
+        'description': 'Blue waves, orange wind, pink period',
+        'wave': [160, 255, 220], 'wind': [20, 255, 220], 'period': [212, 255, 220],
+    },
+    'electric_vibes': {
+        'name': 'Electric Vibes',
+        'description': 'Cyan waves, yellow wind, purple period',
+        'wave': [140, 255, 240], 'wind': [60, 255, 240], 'period': [240, 255, 240],
+    },
+}
+
 BRIGHTNESS_LEVELS = {
     'LOW': 0.05,
     'MID': 0.3,

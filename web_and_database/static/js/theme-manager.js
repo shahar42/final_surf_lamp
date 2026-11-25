@@ -6,18 +6,11 @@
 const ThemeManager = {
     /**
      * Get theme colors by name
-     * @param {string} themeName - Theme name (ocean_breeze, sunset_glow, etc.)
-     * @returns {object} Theme colors {wave, period, wind}
+     * @param {string} themeName - Theme id (classic_surf, ocean_sunset, etc.)
+     * @returns {object} Theme colors {wave, period, wind}; unknown ids get the default theme
      */
     getTheme: function(themeName) {
-        const theme = DashboardConfig.COLOR_THEMES[themeName];
-
-        if (!theme) {
-            console.warn(`Theme "${themeName}" not found, using default`);
-            return DashboardConfig.COLOR_THEMES.day;
-        }
-
-        return theme;
+        return DashboardConfig.COLOR_THEMES[themeName] || DashboardConfig.COLOR_THEMES[LedThemes.defaultId];
     },
 
     /**

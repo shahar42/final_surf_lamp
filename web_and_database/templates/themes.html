@@ -148,100 +148,16 @@
         <div id="theme-status" class="text-white/80 text-sm"></div>
     </div>
 
+    {% include 'partials/led_themes_script.html' %}
     <script>
-        // FastLED-compatible HSV to RGB conversion
-        function hsvToRgb(h, s, v) {
-            // FastLED uses 0-255 range for all values
-            h = h / 255.0 * 360; // Convert to 0-360 degrees
-            s = s / 255.0;       // Convert to 0-1 range
-            v = v / 255.0;       // Convert to 0-1 range
-
-            const c = v * s;
-            const x = c * (1 - Math.abs((h / 60) % 2 - 1));
-            const m = v - c;
-
-            let r, g, b;
-
-            if (h >= 0 && h < 60) {
-                r = c; g = x; b = 0;
-            } else if (h >= 60 && h < 120) {
-                r = x; g = c; b = 0;
-            } else if (h >= 120 && h < 180) {
-                r = 0; g = c; b = x;
-            } else if (h >= 180 && h < 240) {
-                r = 0; g = x; b = c;
-            } else if (h >= 240 && h < 300) {
-                r = x; g = 0; b = c;
-            } else {
-                r = c; g = 0; b = x;
-            }
-
-            return {
-                r: Math.round((r + m) * 255),
-                g: Math.round((g + m) * 255),
-                b: Math.round((b + m) * 255)
-            };
-        }
-
-        // 5 LED themes with completely distinct colors (minimal red)
-        const ledThemes = [
-            {
-                id: 'classic_surf',
-                name: 'Classic Surf',
-                description: 'Blue waves, white wind, yellow period',
-                wave_hue: 160,    // Blue
-                wind_hue: 0,      // White
-                period_hue: 60,   // Yellow
-                saturation: 255,
-                brightness: 200,
-                wind_saturation: 50  // Low saturation for white wind
-            },
-            {
-                id: 'vibrant_mix',
-                name: 'Vibrant Mix',
-                description: 'Purple waves, green wind, blue period',
-                wave_hue: 240,    // Purple
-                wind_hue: 85,     // Green
-                period_hue: 160,  // Blue
-                saturation: 255,
-                brightness: 200
-            },
-            {
-                id: 'tropical_paradise',
-                name: 'Tropical Paradise',
-                description: 'Green waves, cyan wind, magenta period',
-                wave_hue: 85,     // Green
-                wind_hue: 140,    // Cyan
-                period_hue: 200,  // Magenta
-                saturation: 255,
-                brightness: 200
-            },
-            {
-                id: 'ocean_sunset',
-                name: 'Ocean Sunset',
-                description: 'Blue waves, orange wind, pink period',
-                wave_hue: 160,    // Blue
-                wind_hue: 20,     // Orange
-                period_hue: 300,  // Pink
-                saturation: 255,
-                brightness: 220
-            },
-            {
-                id: 'electric_vibes',
-                name: 'Electric Vibes',
-                description: 'Cyan waves, yellow wind, purple period',
-                wave_hue: 140,    // Cyan
-                wind_hue: 60,     // Yellow
-                period_hue: 240,  // Purple
-                saturation: 255,
-                brightness: 240
-            }
-        ];
+        const ledThemes = Object.entries(LedThemes.all).map(([id, theme]) => ({ id, ...theme }));
 
         let selectedTheme = null;
-        let currentUserTheme = '{{ data.user.theme if data.user.theme else "classic_surf" }}';
+        let currentUserTheme = {{ (data.user.theme or DEFAULT_LED_THEME) | tojson }};
 
-        function createLedStrip(containerId, ledCount, hue, saturation, brightness) {
+        // hsv: FastLED CHSV [hue, saturation, value] of the strip
+        function createLedStrip(containerId, ledCount, hsv) {
+            const [hue, saturation, brightness] = hsv;
             const container = document.getElementById(containerId);
             container.innerHTML = '';
 
@@ -251,23 +167,22 @@
 
                 // Calculate color intensity based on position
                 const intensity = Math.min(255, brightness * (i + 1) / ledCount + 50);
-                const rgb = hsvToRgb(hue, saturation, intensity);
+                const [r, g, b] = LedThemes.hsvToRgb(hue, saturation, intensity);
 
-                led.style.backgroundColor = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
-                led.style.boxShadow = `0 0 8px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.6)`;
+                led.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+                led.style.boxShadow = `0 0 8px rgba(${r}, ${g}, ${b}, 0.6)`;
 
                 container.appendChild(led);
             }
         }
 
         function updateCurrentThemePreview() {
-            // Find current theme or default to classic_surf
-            const theme = ledThemes.find(t => t.id === currentUserTheme) || ledThemes[0];
+            const theme = LedThemes.get(currentUserTheme);
 
             // Create preview strips (showing 5 LEDs for wave, 8 for wind, 6 for period as example)
-            createLedStrip('current-wave-strip', 5, theme.wave_hue, theme.saturation, theme.brightness);
-            createLedStrip('current-wind-strip', 8, theme.wind_hue, theme.wind_saturation || theme.saturation, theme.brightness);
-            createLedStrip('current-period-strip', 6, theme.period_hue, theme.saturation, theme.brightness);
+            createLedStrip('current-wave-strip', 5, theme.wave);
+            createLedStrip('current-wind-strip', 8, theme.wind);
+            createLedStrip('current-period-strip', 6, theme.period);
         }
 
         function createThemeCard(theme) {
@@ -299,9 +214,9 @@
 
             // Create preview strips for this theme
             setTimeout(() => {
-                createLedStrip(`preview-wave-${theme.id}`, 4, theme.wave_hue, theme.saturation, theme.brightness);
-                createLedStrip(`preview-wind-${theme.id}`, 6, theme.wind_hue, theme.wind_saturation || theme.saturation, theme.brightness);
-                createLedStrip(`preview-period-${theme.id}`, 4, theme.period_hue, theme.saturation, theme.brightness);
+                createLedStrip(`preview-wave-${theme.id}`, 4, theme.wave);
+                createLedStrip(`preview-wind-${theme.id}`, 6, theme.wind);
+                createLedStrip(`preview-period-${theme.id}`, 4, theme.period);
             }, 10);
 
             card.addEventListener('click', () => selectAndApplyTheme(theme.id));

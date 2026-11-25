@@ -2,6 +2,7 @@ import logging
 from datetime import datetime
 import pytz
 from data_base import LOCATION_TIMEZONES
+from shared_config import LED_THEMES
 
 logger = logging.getLogger(__name__)
 
@@ -93,9 +94,9 @@ def get_wifi_module():
 
 def get_theme_module():
     """LED theme information"""
-    return """
+    return f"""
 **LED THEMES:**
-5 themes available: classic_surf, vibrant_mix, tropical_paradise, ocean_sunset, electric_vibes
+{len(LED_THEMES)} themes available: {', '.join(LED_THEMES)}
 - Change: Dashboard → "Configure" button in LED Colors row
 - Updates within 13 minutes
 - Affects overall palette, not wind direction colors"""

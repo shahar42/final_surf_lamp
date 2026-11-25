@@ -229,13 +229,11 @@ class TestThemes:
         assert theme_to_enum("") == message_wrapper.LEDTheme.CLASSIC_SURF
 
     def test_theme_lists_agree_with_user_api(self):
-        """One telling: the encoder's known names are exactly the names the
-        settings API accepts, and the wire enum has exactly that many values."""
-        import inspect
-        import blueprints.api_user as api_user
-        src = inspect.getsource(api_user.update_led_theme)
-        for name in self.KNOWN:
-            assert f"'{name}'" in src, name
+        """One telling: the encoder's known names are exactly the themes in
+        shared_config.LED_THEMES (what the settings API accepts), and the wire
+        enum has exactly that many values."""
+        from shared_config import LED_THEMES
+        assert set(self.KNOWN) == set(LED_THEMES)
         assert len(self.KNOWN) == max(int(t) for t in message_wrapper.LEDTheme.__members__.values()) + 1
 
 

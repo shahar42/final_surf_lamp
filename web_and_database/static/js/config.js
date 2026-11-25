@@ -79,39 +79,10 @@ const DashboardConfig = {
         315: [0, 255, 255]   // Northwest - Cyan
     },
 
-    // Color Themes (matching themes.html definitions)
-    COLOR_THEMES: {
-        classic_surf: {
-            wave: [0, 100, 255],      // Blue waves
-            period: [255, 255, 0],    // Yellow period
-            wind: [200, 200, 200]     // White wind
-        },
-        vibrant_mix: {
-            wave: [150, 0, 255],      // Purple waves
-            period: [0, 255, 0],      // Green period
-            wind: [0, 150, 255]       // Blue wind
-        },
-        tropical_paradise: {
-            wave: [0, 255, 0],        // Green waves
-            period: [150, 0, 255],    // Magenta period
-            wind: [0, 255, 255]       // Cyan wind
-        },
-        ocean_sunset: {
-            wave: [0, 100, 255],      // Blue waves
-            period: [255, 100, 150],  // Pink period
-            wind: [255, 150, 0]       // Orange wind
-        },
-        electric_vibes: {
-            wave: [0, 255, 255],      // Cyan waves
-            period: [150, 0, 255],    // Purple period
-            wind: [255, 255, 0]       // Yellow wind
-        },
-        day: { // Default theme
-            wave: [0, 100, 255],
-            period: [255, 255, 0],
-            wind: [200, 200, 200]
-        }
-    },
+    // Color Themes: RGB per strip, derived from shared_config.LED_THEMES (see led-themes.js)
+    COLOR_THEMES: Object.fromEntries(
+        Object.keys(LedThemes.all).map(id => [id, LedThemes.rgb(id)])
+    ),
 
     // Form Validation Limits
     LIMITS: {
