@@ -12,6 +12,7 @@ from config import SURF_LOCATIONS, BRIGHTNESS_LEVELS
 from utils.decorators import login_required
 from utils.device_id import InvalidDeviceIdentifier, format_device_id, normalize_device_id
 from data_base import get_user_lamp_data, add_arduino_to_user
+from shared_config import DEFAULT_WIND_THRESHOLD_KNOTS
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +39,7 @@ def _build_dashboard_data(user_email):
             'preferred_output': user.preferred_output,
             'wave_threshold_m': user.wave_threshold_m if user.wave_threshold_m is not None else 0.0,
             'wave_threshold_max_m': user.wave_threshold_max_m,
-            'wind_threshold_knots': user.wind_threshold_knots or 22.0,
+            'wind_threshold_knots': user.wind_threshold_knots or DEFAULT_WIND_THRESHOLD_KNOTS,
             'wind_threshold_max_knots': user.wind_threshold_max_knots,
             'is_admin': getattr(user, 'is_admin', False),
             'brightness_level': getattr(user, 'brightness_level', 0.4),

@@ -14,7 +14,7 @@ from utils.decorators import login_required
 from utils.rate_limit import check_location_change_limit, record_location_change
 from utils.threshold_logic import validate_threshold_range
 from data_base import SessionLocal, User, update_user_location
-from shared_config import LED_THEMES
+from shared_config import LED_THEMES, DEFAULT_WIND_THRESHOLD_KNOTS
 
 logger = logging.getLogger(__name__)
 
@@ -119,7 +119,7 @@ def update_threshold():
 def update_wind_threshold():
     try:
         data = request.get_json()
-        threshold_min = float(data.get('threshold_min', data.get('threshold', 22)))
+        threshold_min = float(data.get('threshold_min', data.get('threshold', DEFAULT_WIND_THRESHOLD_KNOTS)))
         threshold_max = data.get('threshold_max')
         user_id = session.get('user_id')
 

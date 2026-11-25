@@ -96,6 +96,10 @@ except ImportError:
         "Sokolov Beach (Nahariya)"
     ]
 
+# Default minimum wind threshold for users who have not set one. Matches the
+# firmware's fallback (DEFAULT_WIND_SPEED_THRESHOLD_KNOTS in WebServerHandler.cpp).
+DEFAULT_WIND_THRESHOLD_KNOTS = 15.0
+
 # LED colour themes - single source for the backend: theme validation, dashboard
 # previews (injected into templates as LED_THEMES) and the chat bot.
 # Colours are FastLED CHSV values (0-255 each) per strip and must match

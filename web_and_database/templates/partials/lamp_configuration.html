@@ -47,7 +47,7 @@
                 <div class="px-2">
                     <div id="windSlider" class="my-6"></div>
                 </div>
-                <input type="hidden" id="windThresholdMin" value="{{ data.user.wind_threshold_knots or 22 }}">
+                <input type="hidden" id="windThresholdMin" value="{{ data.user.wind_threshold_knots or DEFAULT_WIND_THRESHOLD_KNOTS }}">
                 <input type="hidden" id="windThresholdMax"
                     value="{% if data.user.wind_threshold_max_knots %}{{ data.user.wind_threshold_max_knots }}{% endif %}">
             </div>

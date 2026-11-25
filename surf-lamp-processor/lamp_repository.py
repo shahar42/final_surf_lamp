@@ -331,6 +331,9 @@ def get_user_wind_threshold_for_arduino(engine, arduino_id):
     Get user's wind threshold for this Arduino.
     (Kept for backward compatibility - thresholds are per-user, not per-arduino)
     """
+    sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+    from shared_config import DEFAULT_WIND_THRESHOLD_KNOTS
+
     query = text("""
         SELECT u.wind_threshold_knots
         FROM users u
@@ -342,10 +345,10 @@ def get_user_wind_threshold_for_arduino(engine, arduino_id):
         with engine.connect() as conn:
             result = conn.execute(query, {"arduino_id": arduino_id})
             row = result.fetchone()
-            return row[0] if row and row[0] else 22.0
+            return row[0] if row and row[0] else DEFAULT_WIND_THRESHOLD_KNOTS
     except Exception as e:
         logger.error(f"Failed to get wind threshold for Arduino {arduino_id}: {e}")
-        return 22.0  # Safe default
+        return DEFAULT_WIND_THRESHOLD_KNOTS
 
 
 def update_processor_heartbeat(engine, service_name='surf-lamp-processor'):
