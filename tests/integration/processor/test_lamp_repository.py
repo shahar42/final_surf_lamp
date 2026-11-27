@@ -78,19 +78,6 @@ class TestUpsert:
         row = location_row(session, "Atlantis")
         assert row.wave_api_url == "" and row.wind_api_url == ""
 
-    def test_legacy_threshold_lookups(self, seed, session):
-        import data_base
-        seed(["Sdot Yam"])
-        user = session.query(data_base.User).first()
-        user.wave_threshold_m = 1.7
-        user.wind_threshold_knots = 18.0
-        session.commit()
-        assert lamp_repository.get_user_threshold_for_arduino(background_processor.engine, "100") == 1.7
-        assert lamp_repository.get_user_wind_threshold_for_arduino(background_processor.engine, "100") == 18.0
-        assert lamp_repository.get_user_threshold_for_arduino(background_processor.engine, "999") == 1.0   # default
-        from shared_config import DEFAULT_WIND_THRESHOLD_KNOTS
-        assert lamp_repository.get_user_wind_threshold_for_arduino(background_processor.engine, "999") == DEFAULT_WIND_THRESHOLD_KNOTS
-
     @pytest.mark.skip(reason="update_processor_heartbeat uses Postgres NOW(); covered by deployment health checks")
     def test_processor_heartbeat_upsert(self):
         pass

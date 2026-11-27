@@ -110,6 +110,11 @@ LAMP_FETCH_INTERVAL_MS = LAMP_FETCH_INTERVAL_MINUTES * 60 * 1000
 DEFAULT_WIND_THRESHOLD_KNOTS = 15.0
 DEFAULT_WIND_THRESHOLD_MAX_KNOTS = 25.0
 
+# Default wave alert range for new users. The minimum also matches the firmware's
+# fallback (DEFAULT_WAVE_THRESHOLD_CM in WebServerHandler.cpp).
+DEFAULT_WAVE_THRESHOLD_M = 1.0
+DEFAULT_WAVE_THRESHOLD_MAX_M = 2.0
+
 # LED colour themes - single source for the backend: theme validation, dashboard
 # previews (injected into templates as LED_THEMES) and the chat bot.
 # Colours are FastLED CHSV values (0-255 each) per strip and must match

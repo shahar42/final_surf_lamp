@@ -10,7 +10,7 @@ import os
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, make_response
 from data_base import SessionLocal, Arduino, Location, User, ErrorReport
-from shared_config import DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, LAMP_FETCH_INTERVAL_MS, MPS_TO_KNOTS
+from shared_config import DEFAULT_LED_THEME, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WIND_THRESHOLD_KNOTS, LAMP_FETCH_INTERVAL_MS, MPS_TO_KNOTS
 from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
@@ -148,7 +148,7 @@ def calculate_thresholds(qr: ArduinoQueryResult):
 
     effective_wave_threshold_m = calculate_effective_threshold(
         current_value=qr.location.wave_height_m,
-        user_min=qr.user.wave_threshold_m if qr.user.wave_threshold_m is not None else 0.0,
+        user_min=qr.user.wave_threshold_m if qr.user.wave_threshold_m is not None else DEFAULT_WAVE_THRESHOLD_M,
         user_max=getattr(qr.user, 'wave_threshold_max_m', None)
     )
 
@@ -586,7 +586,7 @@ def get_arduino_settings(arduino_id):
                 'latitude': location_data['latitude'],
                 'longitude': location_data['longitude'],
                 'tz_offset': tz_offset,
-                'wave_threshold_cm': int((user.wave_threshold_m or 0) * 100),
+                'wave_threshold_cm': int((user.wave_threshold_m if user.wave_threshold_m is not None else DEFAULT_WAVE_THRESHOLD_M) * 100),
                 'wave_threshold_max_cm': int((getattr(user, 'wave_threshold_max_m', None) or 999) * 100),
                 'wind_speed_threshold_knots': int(user.wind_threshold_knots or DEFAULT_WIND_THRESHOLD_KNOTS),
                 'wind_speed_threshold_max_knots': int(getattr(user, 'wind_threshold_max_knots', None) or 999),

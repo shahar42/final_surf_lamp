@@ -30,12 +30,13 @@ def create_app():
     app.jinja_env.filters['wind_direction'] = convert_wind_direction
 
     # Shared values for every template (see partials/shared_config_script.html)
-    from shared_config import LED_THEMES, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, MPS_TO_KNOTS, LAMP_FETCH_INTERVAL_MINUTES
+    from shared_config import LED_THEMES, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WAVE_THRESHOLD_M, MPS_TO_KNOTS, LAMP_FETCH_INTERVAL_MINUTES
     from config import THRESHOLD_LIMITS
     app.jinja_env.globals['THRESHOLD_LIMITS'] = THRESHOLD_LIMITS
     app.jinja_env.globals['LED_THEMES'] = LED_THEMES
     app.jinja_env.globals['DEFAULT_LED_THEME'] = DEFAULT_LED_THEME
     app.jinja_env.globals['DEFAULT_WIND_THRESHOLD_KNOTS'] = DEFAULT_WIND_THRESHOLD_KNOTS
+    app.jinja_env.globals['DEFAULT_WAVE_THRESHOLD_M'] = DEFAULT_WAVE_THRESHOLD_M
     app.jinja_env.globals['MPS_TO_KNOTS'] = MPS_TO_KNOTS
     app.jinja_env.globals['LAMP_FETCH_INTERVAL_MINUTES'] = LAMP_FETCH_INTERVAL_MINUTES
 

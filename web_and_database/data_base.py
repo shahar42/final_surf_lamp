@@ -16,7 +16,7 @@ from config import BRIGHTNESS_LEVELS
 
 # Add parent directory to path to import shared_config
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS
+from shared_config import MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -66,8 +66,8 @@ class User(Base):
     theme = Column(String(50), nullable=False, default=DEFAULT_LED_THEME)
     preferred_output = Column(String(50), nullable=False)
     sport_type = Column(String(20), nullable=False, default='surfing')
-    wave_threshold_m = Column(Float, nullable=True, default=1.0)
-    wave_threshold_max_m = Column(Float, nullable=True, default=2.0)
+    wave_threshold_m = Column(Float, nullable=True, default=DEFAULT_WAVE_THRESHOLD_M)
+    wave_threshold_max_m = Column(Float, nullable=True, default=DEFAULT_WAVE_THRESHOLD_MAX_M)
     wind_threshold_knots = Column(Float, nullable=True, default=DEFAULT_WIND_THRESHOLD_KNOTS)
     wind_threshold_max_knots = Column(Float, nullable=True, default=DEFAULT_WIND_THRESHOLD_MAX_KNOTS)
     is_admin = Column(Boolean, default=False, nullable=False)
