@@ -14,6 +14,7 @@ from sqlalchemy import func
 from flask_limiter.util import get_remote_address
 
 from config import bcrypt, limiter, SURF_LOCATIONS
+from shared_config import DEFAULT_LED_THEME
 from security_config import SecurityConfig
 from forms import RegistrationForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
 from data_base import SessionLocal, User, PasswordResetToken, add_user_and_lamp
@@ -98,7 +99,7 @@ def register():
         arduino_id = form.resolved_arduino_id
         location = form.location.data
         sport_type = form.sport_type.data
-        theme = 'day'
+        theme = DEFAULT_LED_THEME
         units = form.units.data
 
         hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')

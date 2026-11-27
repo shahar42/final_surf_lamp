@@ -10,7 +10,7 @@ import os
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, make_response
 from data_base import SessionLocal, Arduino, Location, User, ErrorReport
-from shared_config import DEFAULT_WIND_THRESHOLD_KNOTS, MPS_TO_KNOTS
+from shared_config import DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, MPS_TO_KNOTS
 from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
@@ -209,7 +209,7 @@ def build_surf_data_v1_response(qr: ArduinoQueryResult, sunset_info, effective_w
         'wind_direction_deg': qr.wind_direction_deg,
         'wave_threshold_cm': int(effective_wave_threshold_m * 100),
         'wind_speed_threshold_knots': int(round(effective_wind_threshold_knots)),
-        'led_theme': qr.user.theme or 'day',
+        'led_theme': qr.user.theme or DEFAULT_LED_THEME,
         'quiet_hours_active': quiet_hours_active,
         'off_hours_active': off_hours_active,
         'sunset_animation': sunset_info['sunset_trigger'],
@@ -233,7 +233,7 @@ def build_surf_data_v2_response(qr: ArduinoQueryResult, location_data, tz_offset
         'wind_direction_deg': qr.wind_direction_deg,
         'wave_threshold_cm': int(effective_wave_threshold_m * 100),
         'wind_speed_threshold_knots': int(round(effective_wind_threshold_knots)),
-        'led_theme': qr.user.theme or 'day',
+        'led_theme': qr.user.theme or DEFAULT_LED_THEME,
         'quiet_hours_active': quiet_hours_active,
         'off_hours_active': off_hours_active,
         'brightness_multiplier': brightness_value,
@@ -466,7 +466,7 @@ def get_arduino_surf_data_v3(arduino_id):
 
             # Build settings data dict (for binary encoding)
             settings_data = {
-                'led_theme': qr.user.theme or 'classic_surf',
+                'led_theme': qr.user.theme or DEFAULT_LED_THEME,
                 'brightness_multiplier': brightness_value,
                 'fetch_interval_ms': get_clamped_fetch_interval_ms(qr.arduino),
                 'latitude': location_data['latitude'],
@@ -597,7 +597,7 @@ def get_arduino_settings(arduino_id):
                 'wave_threshold_max_cm': int((getattr(user, 'wave_threshold_max_m', None) or 999) * 100),
                 'wind_speed_threshold_knots': int(user.wind_threshold_knots or DEFAULT_WIND_THRESHOLD_KNOTS),
                 'wind_speed_threshold_max_knots': int(getattr(user, 'wind_threshold_max_knots', None) or 999),
-                'led_theme': user.theme or 'day',
+                'led_theme': user.theme or DEFAULT_LED_THEME,
                 'quiet_hours_active': quiet_hours_active,
                 'off_hours_active': off_hours_active,
                 'brightness_multiplier': getattr(user, 'brightness_level', BRIGHTNESS_LEVELS['MID']),
