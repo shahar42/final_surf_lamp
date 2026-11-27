@@ -85,6 +85,32 @@ const LEDDataFetcher = {
     },
 
     /**
+     * How full each strip is on the real lamp (0.0-1.0), lit LEDs / strip length.
+     * Mirrors the firmware's LedMappingConfig (Config.h) step for step, using the
+     * scale in shared_config.LAMP_DISPLAY_SCALE.
+     */
+    lampStripFills: function(data) {
+        const scale = window.LAMP_DISPLAY_SCALE;
+        const leds = scale.leds_per_strip;
+        const clamp = (n) => Math.min(Math.max(n, 0), leds);
+        // A non-zero reading always lights at least one LED (wind and period only).
+        const atLeastOne = (count, value) => (value > 0 && count === 0) ? 1 : count;
+
+        // Wave: integer cm per LED, rounded to the nearest LED.
+        const cmPerLed = Math.floor(scale.wave_max_m * 100 / leds);
+        const waveLeds = clamp(Math.floor((data.wave_height_cm + Math.floor(cmPerLed / 2)) / cmPerLed));
+
+        // Wind: strip full at wind_max_knots.
+        const windMaxMps = scale.wind_max_knots / window.MPS_TO_KNOTS;
+        const windLeds = atLeastOne(clamp(Math.floor(data.wind_speed_mps * leds / windMaxMps)), data.wind_speed_mps);
+
+        // Period: 1 LED per second.
+        const periodLeds = atLeastOne(clamp(Math.floor(data.wave_period_s)), data.wave_period_s);
+
+        return { waveFill: waveLeds / leds, windFill: windLeds / leds, periodFill: periodLeds / leds };
+    },
+
+    /**
      * Update LED visualization from lamp data
      * @param {object} data - Lamp data object with wave/wind conditions
      */
@@ -92,26 +118,7 @@ const LEDDataFetcher = {
         this.cachedData = data; // Cache for animation loop
         const theme = ThemeManager.getTheme(this.currentTheme);
 
-        // Calculate Fill Percentages (0.0 to 1.0)
-        // We use the same formulas but normalize them to a 0-1 range for the liquid fill
-
-        // Wave height (Right Strip)
-        // Max 15 LEDs roughly corresponds to max reasonable wave height (~3m)
-        // Formula: height_cm / 25 + 1. Max is 15.
-        // We calculate raw "led count" then divide by max to get percentage.
-        const rawWaveLeds = Math.max(0, (data.wave_height_cm / DashboardConfig.FORMULAS.WAVE_HEIGHT_DIVISOR) + DashboardConfig.FORMULAS.WAVE_HEIGHT_OFFSET);
-        const waveFill = Math.min(1.0, rawWaveLeds / DashboardConfig.LED.NUM_LEDS_RIGHT);
-
-        // Wave period (Left Strip)
-        // Max 15 seconds typically covers most swells.
-        const rawPeriodLeds = Math.max(0, data.wave_period_s);
-        const periodFill = Math.min(1.0, rawPeriodLeds / DashboardConfig.LED.NUM_LEDS_LEFT);
-
-        // Wind speed (Center Strip)
-        // Max 18 LEDs. Formula: speed * 18 / 13.
-        const rawWindLeds = Math.max(0, (data.wind_speed_mps * DashboardConfig.FORMULAS.WIND_SPEED_MULTIPLIER / DashboardConfig.FORMULAS.WIND_SPEED_DIVISOR));
-        // Center strip effectively has 18 usable LEDs for speed (indices 1-18)
-        const windFill = Math.min(1.0, rawWindLeds / (DashboardConfig.LED.NUM_LEDS_CENTER - 2));
+        const { waveFill, windFill, periodFill } = this.lampStripFills(data);
 
         // Get wind direction color for nose LED
         const windDirColor = ThemeManager.getWindDirectionColor(data.wind_direction_deg);

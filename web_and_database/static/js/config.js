@@ -6,20 +6,6 @@
 const METERS_TO_FEET = 3.28084;
 
 const DashboardConfig = {
-    // LED Hardware Configuration
-    LED: {
-        NUM_LEDS_CENTER: 20,    // Wind speed strip (center)
-        NUM_LEDS_RIGHT: 15,     // Wave height strip (right)
-        NUM_LEDS_LEFT: 15,      // Wave period strip (left)
-        LED_RADIUS: 8,          // Pixel radius for each LED circle
-
-        // LED strip indices (Arduino matches)
-        CENTER_UNUSED_LED: 0,           // Bottom LED on center strip (always off)
-        CENTER_WIND_DIRECTION_LED: 19,  // Top LED on center strip (wind direction color)
-        CENTER_WIND_SPEED_START: 1,     // First wind speed bar LED
-        CENTER_WIND_SPEED_END: 18       // Last wind speed bar LED
-    },
-
     // Update Intervals (milliseconds)
     INTERVALS: {
         LAMP_DATA_UPDATE: window.LAMP_FETCH_INTERVAL_MINUTES * 60 * 1000,  // lamp poll rate, from shared_config
@@ -105,17 +91,6 @@ const DashboardConfig = {
     // Unit Conversions
     CONVERSIONS: {
         METERS_TO_FEET: METERS_TO_FEET
-    },
-
-    // LED Calculation Formulas (matching Arduino exactly)
-    FORMULAS: {
-        // Wave height: waveHeight_cm / 25 + 1
-        WAVE_HEIGHT_DIVISOR: 25,
-        WAVE_HEIGHT_OFFSET: 1,
-
-        // Wind speed: windSpeed * 18.0 / 13.0
-        WIND_SPEED_MULTIPLIER: 18.0,
-        WIND_SPEED_DIVISOR: 13.0
     },
 
     // Visual Calibration Values (The "Enum")

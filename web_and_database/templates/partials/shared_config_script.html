@@ -1,10 +1,13 @@
 {# Server-side config handed to the browser: LED themes (shared_config.LED_THEMES),
-   lamp fetch interval (shared_config.LAMP_FETCH_INTERVAL_MINUTES) and
+   lamp fetch interval (shared_config.LAMP_FETCH_INTERVAL_MINUTES), the lamp's LED
+   scale (shared_config.LAMP_DISPLAY_SCALE, MPS_TO_KNOTS) and
    threshold slider limits (config.THRESHOLD_LIMITS). Include before scripts that use them. #}
 <script>
     window.LED_THEMES = {{ LED_THEMES | tojson }};
     window.DEFAULT_LED_THEME = {{ DEFAULT_LED_THEME | tojson }};
     window.LAMP_FETCH_INTERVAL_MINUTES = {{ LAMP_FETCH_INTERVAL_MINUTES | tojson }};
+    window.LAMP_DISPLAY_SCALE = {{ LAMP_DISPLAY_SCALE | tojson }};
+    window.MPS_TO_KNOTS = {{ MPS_TO_KNOTS | tojson }};
     window.THRESHOLD_LIMITS = {{ THRESHOLD_LIMITS | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/led-themes.js') }}"></script>

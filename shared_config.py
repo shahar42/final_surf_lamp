@@ -105,6 +105,15 @@ MPS_TO_KNOTS = 1.94384
 LAMP_FETCH_INTERVAL_MINUTES = 13
 LAMP_FETCH_INTERVAL_MS = LAMP_FETCH_INTERVAL_MINUTES * 60 * 1000
 
+# How the production lamp's strips map conditions to LEDs (firmware current_lamp.h).
+# The backend's only copy; the dashboard lamp preview draws from it. A test keeps it
+# equal to the firmware. Wave period is 1 LED per second on the lamp (Config.h).
+LAMP_DISPLAY_SCALE = {
+    'leds_per_strip': 30,     # WAVE_HEIGHT / WIND_SPEED / WAVE_PERIOD strip length
+    'wave_max_m': 3.0,        # MAX_WAVE_HEIGHT_METERS: wave strip full
+    'wind_max_knots': 30,     # MAX_WIND_SPEED_KNOTS: wind strip full
+}
+
 # Default wind alert range for new users. The minimum also matches the firmware's
 # fallback (DEFAULT_WIND_SPEED_THRESHOLD_KNOTS in WebServerHandler.cpp).
 DEFAULT_WIND_THRESHOLD_KNOTS = 15.0
