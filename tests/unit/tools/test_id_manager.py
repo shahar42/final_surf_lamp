@@ -33,7 +33,7 @@ def insert_ids(manager, ids):
                           "VALUES (1, 'm', 'x', 'm@example.com', 'Sdot Yam', 'classic_surf', 'meters', 'surfing', 0, 0, 1, 0.3)"))
         conn.execute(text("INSERT INTO locations (location, wave_api_url, wind_api_url) VALUES ('Sdot Yam', 'w', 'x')"))
         for i in ids:
-            conn.execute(text("INSERT INTO arduinos (arduino_id, user_id, location, request_interval_minutes) VALUES (:i, 1, 'Sdot Yam', 13)"), {"i": str(i)})
+            conn.execute(text("INSERT INTO arduinos (arduino_id, user_id, location) VALUES (:i, 1, 'Sdot Yam')"), {"i": str(i)})
 
 
 @pytest.mark.unit
@@ -77,8 +77,8 @@ class TestIdManager:
         not be counted, and must not distort the next legacy ID."""
         insert_ids(manager, [14])
         with manager.engine.begin() as conn:
-            conn.execute(text("INSERT INTO arduinos (arduino_id, user_id, location, request_interval_minutes) "
-                              "VALUES ('a4cf12345678', 1, 'Sdot Yam', 13)"))
+            conn.execute(text("INSERT INTO arduinos (arduino_id, user_id, location) "
+                              "VALUES ('a4cf12345678', 1, 'Sdot Yam')"))
         assert manager.get_next_available_id() == 15
         assert manager.get_used_ids() == [14]
         assert manager.get_id_statistics()["total_ids_used"] == 1
