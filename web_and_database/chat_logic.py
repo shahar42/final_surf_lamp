@@ -1,5 +1,5 @@
 from utils.helpers import get_hours_status_for_user
-from shared_config import LED_THEMES, MPS_TO_KNOTS
+from shared_config import LAMP_FETCH_INTERVAL_MINUTES, LED_THEMES, MPS_TO_KNOTS
 
 def convert_wind_direction(degrees):
     """Convert wind direction from degrees to compass direction"""
@@ -71,7 +71,7 @@ def get_theme_module():
 **LED THEMES:**
 {len(LED_THEMES)} themes available: {', '.join(LED_THEMES)}
 - Change: Dashboard → "Configure" button in LED Colors row
-- Updates within 13 minutes
+- Updates within {LAMP_FETCH_INTERVAL_MINUTES} minutes
 - Affects overall palette, not wind direction colors"""
 
 def get_night_mode_module():
@@ -84,18 +84,18 @@ def get_night_mode_module():
 
 def get_registration_module():
     """Arduino ID and registration"""
-    return """
+    return f"""
 **ARDUINO ID & REGISTRATION:**
 - Arduino ID: Unique device number on QR code/card in box
 - Registration: Enter Arduino ID during account creation
 - Links physical lamp to your dashboard account
-- Updates every 13 minutes"""
+- Updates every {LAMP_FETCH_INTERVAL_MINUTES} minutes"""
 
 def get_troubleshooting_module():
     """Common issues"""
-    return """
+    return f"""
 **TROUBLESHOOTING:**
-- No data: Recently registered, connection issue, or updating (13min cycle)
+- No data: Recently registered, connection issue, or updating ({LAMP_FETCH_INTERVAL_MINUTES}min cycle)
 - All LEDs lit: Maximum conditions (check dashboard for values)
 - One LED only: Night mode active
 - Red blinking: WiFi lost

@@ -264,7 +264,7 @@
             .then(({ok, body}) => {
                 if (ok && body.success) {
                     currentUserTheme = selectedTheme;
-                    statusDiv.textContent = `Theme updated! Your Arduino will receive the new colors within 13 minutes.`;
+                    statusDiv.textContent = `Theme updated! Your Arduino will receive the new colors within {{ LAMP_FETCH_INTERVAL_MINUTES }} minutes.`;
                     statusDiv.style.color = '#00ff88';
 
                     // Update current theme preview

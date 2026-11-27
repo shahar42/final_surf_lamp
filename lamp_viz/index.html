@@ -445,7 +445,7 @@
             })
             .catch(error => {
                 console.error('Error fetching lamp data:', error);
-                statusText.textContent = 'Connection error - will retry in 13 minutes';
+                statusText.textContent = `Connection error - will retry in ${FETCH_INTERVAL_MINUTES} minutes`;
             });
     }
 
@@ -458,8 +458,10 @@
     }
 
     // Start
+    // Standalone page, cannot read shared_config: keep equal to LAMP_FETCH_INTERVAL_MINUTES.
+    const FETCH_INTERVAL_MINUTES = 13;
     loadLocations(); // This will auto-fetch first location's data
-    setInterval(fetchLampData, 780000); // 13 minutes
+    setInterval(fetchLampData, FETCH_INTERVAL_MINUTES * 60 * 1000);
     setInterval(blinkLoop, 800); // Blink animation
 
     // Register Service Worker

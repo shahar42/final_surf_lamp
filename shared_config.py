@@ -100,6 +100,11 @@ except ImportError:
 # own MPS_TO_KNOTS in Config.h (the repos cannot share a constant).
 MPS_TO_KNOTS = 1.94384
 
+# How often a lamp fetches new data. The backend's only copy; the firmware keeps its
+# own FETCH_INTERVAL in WebServerHandler.cpp (the repos cannot share a constant).
+LAMP_FETCH_INTERVAL_MINUTES = 13
+LAMP_FETCH_INTERVAL_MS = LAMP_FETCH_INTERVAL_MINUTES * 60 * 1000
+
 # Default wind alert range for new users. The minimum also matches the firmware's
 # fallback (DEFAULT_WIND_SPEED_THRESHOLD_KNOTS in WebServerHandler.cpp).
 DEFAULT_WIND_THRESHOLD_KNOTS = 15.0

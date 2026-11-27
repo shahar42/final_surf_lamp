@@ -10,6 +10,7 @@ import pytest
 from freezegun import freeze_time
 
 from ..conftest import ALL_DAY, BROWSER_UA, LAMP_UA, decode_v3
+from shared_config import LAMP_FETCH_INTERVAL_MS
 
 MAX_WAVE_THRESH_CM = 0x3FF
 MAX_WIND_THRESH_KN = 0x7F
@@ -152,16 +153,9 @@ class TestThresholdShim:
 
 @pytest.mark.integration
 class TestSettings:
-    def test_v3_fetch_interval_min_7_minutes(self, client, make_location, make_user, make_arduino):
-        loc = make_location()
-        user = make_user(location=loc.location)
-        make_arduino(14, user, loc.location, request_interval_minutes=3)
-        _, settings = decode_v3(get_v3(client, 14).data)
-        assert settings.get_fetch_interval_ms() == 7 * 60 * 1000
-
     def test_v3_default_interval_13_minutes(self, client, lamp):
         _, settings = decode_v3(get_v3(client, 14).data)
-        assert settings.get_fetch_interval_ms() == 13 * 60 * 1000
+        assert settings.get_fetch_interval_ms() == 13 * 60 * 1000 == LAMP_FETCH_INTERVAL_MS
 
     def test_v3_coordinates_and_tz_for_users_beach(self, client, lamp):
         from locations.beaches import get_beach_by_name

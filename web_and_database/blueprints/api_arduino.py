@@ -10,7 +10,7 @@ import os
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, make_response
 from data_base import SessionLocal, Arduino, Location, User, ErrorReport
-from shared_config import DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, MPS_TO_KNOTS
+from shared_config import DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, LAMP_FETCH_INTERVAL_MS, MPS_TO_KNOTS
 from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
@@ -31,13 +31,6 @@ from cpp_encoder import encode_v3_response_cpp as encode_v3_response
 logger = logging.getLogger(__name__)
 
 bp = Blueprint('api_arduino', __name__)
-
-
-def get_clamped_fetch_interval_ms(arduino):
-    """Get fetch interval in milliseconds, enforcing 7-minute minimum."""
-    interval_minutes = (getattr(arduino, 'request_interval_minutes', 13) or 13)
-    interval_minutes = max(interval_minutes, 7)  # Enforce 7-minute minimum
-    return interval_minutes * 60 * 1000
 
 
 def is_physical_device():
@@ -237,7 +230,7 @@ def build_surf_data_v2_response(qr: ArduinoQueryResult, location_data, tz_offset
         'quiet_hours_active': quiet_hours_active,
         'off_hours_active': off_hours_active,
         'brightness_multiplier': brightness_value,
-        'fetch_interval_ms': get_clamped_fetch_interval_ms(qr.arduino),
+        'fetch_interval_ms': LAMP_FETCH_INTERVAL_MS,
         'last_updated': qr.location.last_updated.isoformat() if qr.location.last_updated else '1970-01-01T00:00:00Z',
         'data_available': bool(qr.location.wave_height_m or qr.location.wind_speed_mps),
         'stale_data_warning': qr.is_stale
@@ -468,7 +461,7 @@ def get_arduino_surf_data_v3(arduino_id):
             settings_data = {
                 'led_theme': qr.user.theme or DEFAULT_LED_THEME,
                 'brightness_multiplier': brightness_value,
-                'fetch_interval_ms': get_clamped_fetch_interval_ms(qr.arduino),
+                'fetch_interval_ms': LAMP_FETCH_INTERVAL_MS,
                 'latitude': location_data['latitude'],
                 'longitude': location_data['longitude'],
                 'tz_offset': tz_offset
@@ -535,7 +528,7 @@ def get_arduino_settings(arduino_id):
     Currently unused - V2 endpoint returns all data in one call.
     When scaling to many lamps, this endpoint will enable split caching:
     - Settings cached 1 hour (user preferences rarely change)
-    - Conditions cached 13 min (fetched separately per location)
+    - Conditions cached for one lamp fetch interval (fetched separately per location)
     Reduces redundant DB queries: 1M lamps at same location = 1M queries → 1 settings + 1 conditions query.
 
     Returns user preferences and thresholds for a specific arduino.
@@ -554,7 +547,7 @@ def get_arduino_settings(arduino_id):
     Architecture:
     - Paired with /api/locations/{location}/conditions for split caching
     - Settings fetched every 60 minutes (or when user updates via server push notification)
-    - Conditions fetched every 13 minutes from CDN
+    - Conditions fetched once per lamp fetch interval from CDN
     - Arduino merges locally for efficiency
     """
     logger.info(f"⚙️ Settings requested for Arduino {arduino_id}")
@@ -601,7 +594,7 @@ def get_arduino_settings(arduino_id):
                 'quiet_hours_active': quiet_hours_active,
                 'off_hours_active': off_hours_active,
                 'brightness_multiplier': getattr(user, 'brightness_level', BRIGHTNESS_LEVELS['MID']),
-                'fetch_interval_ms': get_clamped_fetch_interval_ms(arduino),
+                'fetch_interval_ms': LAMP_FETCH_INTERVAL_MS,
                 'settings_version': int(arduino.last_poll_time.timestamp()) if arduino.last_poll_time else 0
             }
 

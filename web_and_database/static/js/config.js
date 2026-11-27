@@ -22,7 +22,7 @@ const DashboardConfig = {
 
     // Update Intervals (milliseconds)
     INTERVALS: {
-        LAMP_DATA_UPDATE: 780000,   // 13 minutes - matches Arduino poll rate
+        LAMP_DATA_UPDATE: window.LAMP_FETCH_INTERVAL_MINUTES * 60 * 1000,  // lamp poll rate, from shared_config
         BLINK_ANIMATION: 800,       // 0.8 seconds - threshold blink rate
         BROADCAST_CHECK: 300000,    // 5 minutes - check for admin broadcasts
         STATUS_MESSAGE_CLEAR: 3000  // 3 seconds - auto-clear success messages
