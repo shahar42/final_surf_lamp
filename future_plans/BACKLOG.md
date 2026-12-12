@@ -5,7 +5,6 @@ Detailed plans live in their own file in this folder and are linked here.
 
 ## Do soon
 
-- **Rotate the Supabase DB password** — it was pasted into an AI chat session (2026-12-12). Update `DATABASE_URL` on Render for both `final-surf-lamp-web` and `surf-lamp-processor` after rotating.
 - **Reflash Harel's old lamp** (`legacy_poc_lamp`, env `esp32_wroom32`) so it gets the WiFi portal-retry fix before handover.
 
 ## When scale demands it
