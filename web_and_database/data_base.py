@@ -12,11 +12,10 @@ from sqlalchemy import create_engine, Column, Integer, String, Text, ForeignKey,
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import func
-from config import BRIGHTNESS_LEVELS
 
 # Add parent directory to path to import shared_config
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M
+from shared_config import BRIGHTNESS_LEVELS, MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)

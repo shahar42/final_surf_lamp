@@ -6,6 +6,7 @@ author: shahar nitzan
 '''
 
 import os
+import sys
 import logging
 from datetime import timedelta
 import google.generativeai as genai
@@ -42,11 +43,9 @@ except ImportError:
         "Sokolov Beach (Nahariya)"
     ]
 
-BRIGHTNESS_LEVELS = {
-    'LOW': 0.05,
-    'MID': 0.3,
-    'HIGH': 1.0
-}
+# Defined once in shared_config; re-exported so `from config import BRIGHTNESS_LEVELS` keeps working.
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from shared_config import BRIGHTNESS_LEVELS  # noqa: E402
 
 # Threshold limits
 THRESHOLD_LIMITS = {
