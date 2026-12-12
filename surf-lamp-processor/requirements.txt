@@ -1,7 +1,8 @@
 # requirements.txt - Minimal dependencies for background processor service
 
 # Database connectivity
-sqlalchemy>=2.0.25
+# <2.1: SQLAlchemy 2.1 maps postgresql:// to psycopg 3 instead of psycopg2
+sqlalchemy>=2.0.25,<2.1
 
 psycopg2-binary>=2.9.9 
 # HTTP requests for API calls and Arduino communication
