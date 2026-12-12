@@ -1,0 +1,23 @@
+# Backlog
+
+One line per item: what, why, and when it becomes worth doing.
+Detailed plans live in their own file in this folder and are linked here.
+
+## Do soon
+
+- **Rotate the Supabase DB password** — it was pasted into an AI chat session (2026-12-12). Update `DATABASE_URL` on Render for both `final-surf-lamp-web` and `surf-lamp-processor` after rotating.
+- **`private_key.pem` is tracked in git** — if the key is used anywhere, rotate it, remove it from the repo, and load it from an env var instead.
+- **Reflash Harel's old lamp** (`legacy_poc_lamp`, env `esp32_wroom32`) so it gets the WiFi portal-retry fix before handover.
+
+## When scale demands it
+
+- **Random fetch timing on lamps** (firmware, `~/ocean_pulse`) — lamps use a fixed 13-min interval, so a mass power/router outage keeps them fetching in sync. Plan: re-pick `13 min ± 90 s` with `esp_random()` after every fetch, plus a random 0–60 s wait before the fetch after WiFi reconnects; make the status page's `time_until_next_fetch_ms` use the chosen interval. Not needed at ~200 lamps spread across Israel; revisit at ~1000+ lamps or many lamps on one network/area.
+- **Make gevent workers real** (`psycogreen`) — `web_and_database/gunicorn.conf.py` runs 4 gevent workers, but psycopg2 is not patched, so each DB query blocks its whole worker (effectively 4 single-request workers). Fine at ~200 lamps; needed before relying on gevent concurrency. When added, keep `workers × (pool_size + max_overflow)` within the Supabase pooler's client limit.
+- **Per-location wind fetching** — the processor fetches wind once from Sdot Yam for all locations (marked TEMPORARY in `surf-lamp-processor/background_processor.py`). Revert when locations outside Israel go active.
+- **MQTT instead of HTTP polling** — see [mqtt_migration.md](mqtt_migration.md).
+- **HTTP + OTA updates** — see [PLAN_HTTP_DOWNGRADE_OTA.md](PLAN_HTTP_DOWNGRADE_OTA.md).
+
+## Nice to have
+
+- **DB fallback for the "last seen" time on v2/v3** — those endpoints only write it to Redis; if Redis is down, lamps keep working but show offline. `update_arduino_timestamp` in `blueprints/api_arduino.py` already has a throttled DB fallback that could be reused.
+- **ESP32-C3 build** — FastLED fails to link on C3; pin an older FastLED if a C3 board is ever used.
