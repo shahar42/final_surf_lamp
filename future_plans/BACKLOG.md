@@ -6,7 +6,6 @@ Detailed plans live in their own file in this folder and are linked here.
 ## Do soon
 
 - **Rotate the Supabase DB password** — it was pasted into an AI chat session (2026-12-12). Update `DATABASE_URL` on Render for both `final-surf-lamp-web` and `surf-lamp-processor` after rotating.
-- **`private_key.pem` is tracked in git** — if the key is used anywhere, rotate it, remove it from the repo, and load it from an env var instead.
 - **Reflash Harel's old lamp** (`legacy_poc_lamp`, env `esp32_wroom32`) so it gets the WiFi portal-retry fix before handover.
 
 ## When scale demands it
@@ -20,4 +19,5 @@ Detailed plans live in their own file in this folder and are linked here.
 ## Nice to have
 
 - **DB fallback for the "last seen" time on v2/v3** — those endpoints only write it to Redis; if Redis is down, lamps keep working but show offline. `update_arduino_timestamp` in `blueprints/api_arduino.py` already has a throttled DB fallback that could be reused.
+- **Local VAPID key mismatch** — `web_and_database/vapid_private_key.pem` (local, gitignored) does not pair with the live `VAPID_PUBLIC_KEY` in `blueprints/notifications.py`, so local push-notification tests would be rejected. Production uses the `VAPID_PRIVATE_KEY` env var on Render.
 - **ESP32-C3 build** — FastLED fails to link on C3; pin an older FastLED if a C3 board is ever used.
