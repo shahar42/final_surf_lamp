@@ -409,7 +409,7 @@ Fixtures: `app` with SQLite, `fake_redis`, factory helpers `make_user`, `make_ar
 | P0 | `test_v3_unknown_arduino_404` | |
 | P0 | `test_v3_off_hours_flag_set` | freezegun inside user off window |
 | P0 | `test_v3_off_hours_wins_over_quiet_hours` | both true -> off flag true (priority rule) |
-| P0 | `test_v3_quiet_hours_forces_mid_brightness` | |
+| P0 | `test_v3_quiet_hours_forces_quiet_brightness` | |
 | P0 | `test_v3_threshold_shim_above_max_sends_9999` | end to end |
 | P0 | `test_v3_two_lamps_same_beach_different_owners` | decoded thresholds differ (cache leak, end to end) |
 | P0 | `test_v3_physical_ua_records_heartbeat` | fake_redis hash updated |

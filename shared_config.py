@@ -158,11 +158,17 @@ LED_THEMES = {
     },
 }
 
+# User brightness levels: the single source for the dashboard buttons, the DB
+# default, and the multiplier sent to lamps. Keys are the button labels.
+# Firmware clamps the multiplier to >= 0.2 (ocean_pulse WebServerHandler.cpp).
 BRIGHTNESS_LEVELS = {
-    'LOW': 0.05,
-    'MID': 0.3,
+    'LOW': 0.3,
+    'MEDIUM': 0.6,
     'HIGH': 1.0
 }
+DEFAULT_BRIGHTNESS = BRIGHTNESS_LEVELS['MEDIUM']
+# Fixed brightness during quiet hours (power supply minimum load safety).
+QUIET_HOURS_BRIGHTNESS = BRIGHTNESS_LEVELS['LOW']
 
 # Threshold limits
 THRESHOLD_LIMITS = {

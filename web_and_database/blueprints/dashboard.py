@@ -8,7 +8,7 @@ import logging
 import markdown
 from datetime import datetime, timezone, timedelta
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session, jsonify
-from config import SURF_LOCATIONS, BRIGHTNESS_LEVELS
+from config import SURF_LOCATIONS, BRIGHTNESS_LEVELS, DEFAULT_BRIGHTNESS
 from utils.decorators import login_required
 from utils.device_id import InvalidDeviceIdentifier, format_device_id, normalize_device_id
 from data_base import get_user_lamp_data, add_arduino_to_user
@@ -42,7 +42,7 @@ def _build_dashboard_data(user_email):
             'wind_threshold_knots': user.wind_threshold_knots or DEFAULT_WIND_THRESHOLD_KNOTS,
             'wind_threshold_max_knots': user.wind_threshold_max_knots,
             'is_admin': getattr(user, 'is_admin', False),
-            'brightness_level': getattr(user, 'brightness_level', 0.4),
+            'brightness_level': getattr(user, 'brightness_level', None) or DEFAULT_BRIGHTNESS,
             'off_times_enabled': getattr(user, 'off_times_enabled', False),
             'off_time_start': getattr(user, 'off_time_start', None),
             'off_time_end': getattr(user, 'off_time_end', None),

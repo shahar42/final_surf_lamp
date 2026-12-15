@@ -11,12 +11,6 @@ SURF_LOCATIONS = [
     "Nahariya, Israel"
 ]
 
-BRIGHTNESS_LEVELS = {
-    'LOW': 0.05,
-    'MID': 0.3,
-    'HIGH': 1.0
-}
-
 # Threshold limits
 THRESHOLD_LIMITS = {
     'WAVE_MIN': 0.0,

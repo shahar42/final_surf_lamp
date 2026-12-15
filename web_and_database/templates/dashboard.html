@@ -215,7 +215,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             initDashboard({
                 location: '{{ data.user.location }}',
-                brightnessLevel: {{ data.user.brightness_level or 0.6 }},
+                brightnessLevel: {{ data.user.brightness_level }},
                 quietTimesEnabled: {{ 'true' if data.user.quiet_times_enabled else 'false' }},
                 preferredOutput: '{{ data.user.preferred_output or "meters" }}',
                 offHoursEnabled: {{ 'true' if off_hours_feature_enabled else 'false' }},

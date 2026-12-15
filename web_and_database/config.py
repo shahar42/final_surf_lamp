@@ -43,9 +43,9 @@ except ImportError:
         "Sokolov Beach (Nahariya)"
     ]
 
-# Defined once in shared_config; re-exported so `from config import BRIGHTNESS_LEVELS` keeps working.
+# Defined once in shared_config; re-exported so `from config import ...` keeps working.
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import BRIGHTNESS_LEVELS  # noqa: E402
+from shared_config import BRIGHTNESS_LEVELS, DEFAULT_BRIGHTNESS, QUIET_HOURS_BRIGHTNESS  # noqa: E402
 
 # Threshold limits
 THRESHOLD_LIMITS = {

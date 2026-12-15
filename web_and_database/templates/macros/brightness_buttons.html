@@ -1,6 +1,6 @@
 {# templates/macros/brightness_buttons.html #}
 {% macro brightness_button_group(data, device_suffix='') %}
-{% set brightness_levels = {'LOW': 0.3, 'MEDIUM': 0.6, 'HIGH': 1.0} %}
+{# brightness_levels comes from shared_config.BRIGHTNESS_LEVELS via the render context #}
 <div class="grid grid-cols-3 gap-2">
     {% for level, value in brightness_levels.items() %}
     <button data-brightness="{{ value }}"

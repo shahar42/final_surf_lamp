@@ -106,7 +106,7 @@ def encode_v3_response_cpp(surf_data: Dict, settings_data: Dict) -> bytes:
     # Convert latitude/longitude to float32 to match C++ float precision
     import struct
     theme = theme_to_enum(settings_data.get('led_theme', 'classic_surf'))
-    brightness = _clamp(settings_data.get('brightness_multiplier', 0.6) * 100, FIELD_MAX_BRIGHTNESS_PCT)
+    brightness = _clamp(settings_data['brightness_multiplier'] * 100, FIELD_MAX_BRIGHTNESS_PCT)  # caller owns the value (shared_config)
     # 20-bit field: anything above ~17.5 min saturates rather than wrapping to
     # a tiny interval that would make the lamp hammer the server.
     interval = _clamp(settings_data['fetch_interval_ms'], FIELD_MAX_INTERVAL_MS)  # caller owns the value (shared_config)

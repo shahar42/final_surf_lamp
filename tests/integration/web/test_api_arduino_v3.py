@@ -10,11 +10,11 @@ import pytest
 from freezegun import freeze_time
 
 from ..conftest import ALL_DAY, BROWSER_UA, LAMP_UA, decode_v3
-from shared_config import LAMP_FETCH_INTERVAL_MS
+from shared_config import LAMP_FETCH_INTERVAL_MS, QUIET_HOURS_BRIGHTNESS
 
 MAX_WAVE_THRESH_CM = 0x3FF
 MAX_WIND_THRESH_KN = 0x7F
-MID_BRIGHTNESS_PCT = 30  # BRIGHTNESS_LEVELS['MID'] * 100
+QUIET_BRIGHTNESS_PCT = round(QUIET_HOURS_BRIGHTNESS * 100)
 NOON_UTC = "2026-01-15 10:00:00"      # 12:00 Israel
 LATE_UTC = "2026-01-15 21:00:00"      # 23:00 Israel, inside default quiet hours
 
@@ -94,13 +94,13 @@ class TestHoursAndBrightness:
         assert surf.get_quiet_hours() is True
 
     @freeze_time(LATE_UTC)
-    def test_v3_quiet_hours_forces_mid_brightness(self, client, make_location, make_user, make_arduino):
+    def test_v3_quiet_hours_forces_quiet_brightness(self, client, make_location, make_user, make_arduino):
         loc = make_location()
         user = make_user(location=loc.location, quiet_times_enabled=True, brightness_level=1.0)
         make_arduino(14, user, loc.location)
         surf, settings = decode_v3(get_v3(client, 14).data)
         assert surf.get_quiet_hours() is True
-        assert settings.get_brightness() == MID_BRIGHTNESS_PCT
+        assert settings.get_brightness() == QUIET_BRIGHTNESS_PCT
 
     @freeze_time(NOON_UTC)
     def test_v3_normal_hours_uses_user_brightness(self, client, make_location, make_user, make_arduino):

@@ -15,7 +15,7 @@ from sqlalchemy.sql import func
 
 # Add parent directory to path to import shared_config
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import BRIGHTNESS_LEVELS, MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M
+from shared_config import DEFAULT_BRIGHTNESS, MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -74,7 +74,7 @@ class User(Base):
     off_time_end = Column(Time, nullable=True)
     off_times_enabled = Column(Boolean, default=False, nullable=False)
     quiet_times_enabled = Column(Boolean, default=True, nullable=False)
-    brightness_level = Column(Float, default=BRIGHTNESS_LEVELS['MID'], nullable=False)
+    brightness_level = Column(Float, default=DEFAULT_BRIGHTNESS, nullable=False)
 
     arduinos = relationship("Arduino", back_populates="user", cascade="all, delete-orphan")
 

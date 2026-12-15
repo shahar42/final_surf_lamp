@@ -14,7 +14,7 @@ from shared_config import DEFAULT_LED_THEME, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_W
 from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
-from config import BRIGHTNESS_LEVELS, STALE_DATA_THRESHOLD
+from config import DEFAULT_BRIGHTNESS, QUIET_HOURS_BRIGHTNESS, STALE_DATA_THRESHOLD
 from redis_manager import get_redis_client
 from models.query_result import ArduinoQueryResult
 
@@ -207,7 +207,7 @@ def build_surf_data_v1_response(qr: ArduinoQueryResult, sunset_info, effective_w
         'off_hours_active': off_hours_active,
         'sunset_animation': sunset_info['sunset_trigger'],
         'day_of_year': sunset_info['day_of_year'],
-        'brightness_multiplier': getattr(qr.user, 'brightness_level', BRIGHTNESS_LEVELS['MID']),
+        'brightness_multiplier': getattr(qr.user, 'brightness_level', DEFAULT_BRIGHTNESS),
         'last_updated': qr.location.last_updated.isoformat() if qr.location.last_updated else '1970-01-01T00:00:00Z',
         'data_available': bool(qr.location.wave_height_m or qr.location.wind_speed_mps),
         'stale_data_warning': qr.is_stale
@@ -367,7 +367,7 @@ def get_arduino_surf_data_v2(arduino_id):
 
             # Quiet hours uses fixed safe brightness to avoid power supply minimum load issues
             # During normal hours, respect user's brightness preference
-            brightness_value = BRIGHTNESS_LEVELS['MID'] if quiet_hours_active else getattr(qr.user, 'brightness_level', BRIGHTNESS_LEVELS['MID'])
+            brightness_value = QUIET_HOURS_BRIGHTNESS if quiet_hours_active else getattr(qr.user, 'brightness_level', DEFAULT_BRIGHTNESS)
 
             # Calculate effective thresholds
             effective_wave_threshold_m, effective_wind_threshold_knots = calculate_thresholds(qr)
@@ -438,7 +438,7 @@ def get_arduino_surf_data_v3(arduino_id):
                 logger.info(f"🌙 Quiet hours active for {qr.user_location} - threshold alerts disabled")
 
             # Brightness handling
-            brightness_value = BRIGHTNESS_LEVELS['MID'] if quiet_hours_active else getattr(qr.user, 'brightness_level', BRIGHTNESS_LEVELS['MID'])
+            brightness_value = QUIET_HOURS_BRIGHTNESS if quiet_hours_active else getattr(qr.user, 'brightness_level', DEFAULT_BRIGHTNESS)
 
             # Calculate effective thresholds
             effective_wave_threshold_m, effective_wind_threshold_knots = calculate_thresholds(qr)
@@ -593,7 +593,7 @@ def get_arduino_settings(arduino_id):
                 'led_theme': user.theme or DEFAULT_LED_THEME,
                 'quiet_hours_active': quiet_hours_active,
                 'off_hours_active': off_hours_active,
-                'brightness_multiplier': getattr(user, 'brightness_level', BRIGHTNESS_LEVELS['MID']),
+                'brightness_multiplier': getattr(user, 'brightness_level', DEFAULT_BRIGHTNESS),
                 'fetch_interval_ms': LAMP_FETCH_INTERVAL_MS,
                 'settings_version': int(arduino.last_poll_time.timestamp()) if arduino.last_poll_time else 0
             }
