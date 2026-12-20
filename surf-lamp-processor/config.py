@@ -10,11 +10,3 @@ SURF_LOCATIONS = [
     "Ashkelon, Israel",
     "Nahariya, Israel"
 ]
-
-# Threshold limits
-THRESHOLD_LIMITS = {
-    'WAVE_MIN': 0.0,
-    'WAVE_MAX': 3.0,
-    'WIND_MIN': 1.0,
-    'WIND_MAX': 40.0
-}

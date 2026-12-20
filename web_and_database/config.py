@@ -45,15 +45,9 @@ except ImportError:
 
 # Defined once in shared_config; re-exported so `from config import ...` keeps working.
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import BRIGHTNESS_LEVELS, DEFAULT_BRIGHTNESS, QUIET_HOURS_BRIGHTNESS  # noqa: E402
-
-# Threshold limits
-THRESHOLD_LIMITS = {
-    'WAVE_MIN': 0.0,
-    'WAVE_MAX': 3.0,
-    'WIND_MIN': 1.0,
-    'WIND_MAX': 40.0
-}
+from shared_config import (  # noqa: E402
+    BRIGHTNESS_LEVELS, DEFAULT_BRIGHTNESS, QUIET_HOURS_BRIGHTNESS, THRESHOLD_LIMITS,
+)
 
 # Stale data detection
 STALE_DATA_THRESHOLD = 3  # Consecutive identical updates before warning
