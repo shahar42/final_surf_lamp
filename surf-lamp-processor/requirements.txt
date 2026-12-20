@@ -1,10 +1,10 @@
 # requirements.txt - Minimal dependencies for background processor service
 
 # Database connectivity
-# <2.1: SQLAlchemy 2.1 maps postgresql:// to psycopg 3 instead of psycopg2
-sqlalchemy>=2.0.25,<2.1
+# Stay below 2.1: SQLAlchemy 2.1 maps postgresql:// to psycopg 3 instead of psycopg2
+sqlalchemy==2.0.59
 
-psycopg2-binary>=2.9.9 
+psycopg2-binary==2.9.13
 # HTTP requests for API calls and Arduino communication
 requests==2.31.0
 
@@ -17,7 +17,7 @@ python-dateutil==2.8.2
 python-dotenv==1.0.0
 
 # Timezone support for location-aware timestamps
-pytz>=2024.1
+pytz==2026.6
 
 # Redis for caching and sync tasks
-redis>=5.0.0
+redis==8.2.1

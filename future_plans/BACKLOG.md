@@ -7,7 +7,6 @@ Detailed plans live in their own file in this folder and are linked here.
 
 - **Reflash Harel's old lamp** (`legacy_poc_lamp`, env `esp32_wroom32`) so it gets the WiFi portal-retry fix before handover.
 - **Processor watchdog is suspended on Render** (`processor-watchdog-monitor`) — nothing restarts the processor if it hangs. To revive: set its `DATABASE_URL` to the new password, then Resume. Or delete the service if it's not wanted.
-- **Pin the processor's other dependencies** — `surf-lamp-processor/requirements.txt` still has open ranges (`psycopg2-binary>=`, `pytz>=`, `redis>=`). An open `sqlalchemy>=` broke the first fresh build in months (2026-12-12, fixed in fa4a219); pin exact versions like `web_and_database/requirements.txt` does.
 
 ## When scale demands it
 
