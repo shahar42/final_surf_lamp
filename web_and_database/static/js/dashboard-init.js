@@ -30,9 +30,6 @@ function initDashboard(config) {
     // Error Report Modal
     ErrorReport.init();
 
-    // Chat Assistant
-    ChatAssistant.init();
-
     // Broadcast Notifications
     Broadcasts.init();
 

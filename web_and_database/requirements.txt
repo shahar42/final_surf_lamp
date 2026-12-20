@@ -14,7 +14,6 @@ gevent>=23.9.1
 Flask-Mail==0.9.1
 pytz==2024.1
 astral==3.2
-google-generativeai
 cryptography>=42.0.0
 markdown
 pywebpush

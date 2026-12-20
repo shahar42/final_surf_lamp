@@ -162,11 +162,3 @@ class TestHoursStatusForUser:
         from utils.helpers import get_hours_status_for_user
         user = self.user(off_times_enabled=True, off_time_start=time(22, 0), off_time_end=time(6, 0))
         assert get_hours_status_for_user(user) == (True, True)
-
-    @freeze_time("2026-01-15 21:00:00")  # 23:00 Israel
-    def test_chat_bot_reports_night_mode_off_when_user_disabled_it(self, mock_location_timezones):
-        from chat_logic import get_core_context
-        context = get_core_context(self.user(quiet_times_enabled=False, wave_threshold_m=1.0,
-                                             wind_threshold_knots=15.0, theme='classic_surf'),
-                                   None)
-        assert "Night Mode: Inactive" in context

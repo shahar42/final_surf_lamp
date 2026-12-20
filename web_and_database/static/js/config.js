@@ -31,8 +31,6 @@ const DashboardConfig = {
         UPDATE_OFF_TIMES: '/update-off-times',
         TOGGLE_QUIET_HOURS: '/toggle-quiet-hours',
         REPORT_ERROR: '/report-error',
-        CHAT: '/api/chat',
-        CHAT_STATUS: '/api/chat/status',
         BROADCASTS: '/api/broadcasts',
         ARDUINO_DATA: '/api/arduino/{id}/data'
     },
@@ -84,8 +82,7 @@ const DashboardConfig = {
         WIND_THRESHOLD_MIN_KNOTS: window.THRESHOLD_LIMITS.WIND_MIN,
         WIND_THRESHOLD_MAX_KNOTS: window.THRESHOLD_LIMITS.WIND_MAX,
 
-        ERROR_DESCRIPTION_MAX_LENGTH: 1000,
-        CHAT_MESSAGE_MAX_LENGTH: 500
+        ERROR_DESCRIPTION_MAX_LENGTH: 1000
     },
 
     // Unit Conversions

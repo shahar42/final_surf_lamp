@@ -6,7 +6,7 @@
 class RippleEffect {
     constructor() {
         // Exclude buttons that have their own visual feedback (modals, navigation, etc.)
-        this.excludedIds = ['sendChatBtn', 'reportErrorBtn', 'errorCodesBtn'];
+        this.excludedIds = ['reportErrorBtn', 'errorCodesBtn'];
         this.init();
     }
 

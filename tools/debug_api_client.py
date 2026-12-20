@@ -94,15 +94,6 @@ class SurfLampClient:
         except requests.exceptions.RequestException as e:
             print(f"Error: {e}")
 
-    def get_chat_status(self):
-        url = f"{self.base_url}/api/chat/status"
-        print(f"\nRequesting: {url}")
-        try:
-            response = self.session.get(url)
-            self._print_response(response)
-        except requests.exceptions.RequestException as e:
-            print(f"Error: {e}")
-
     def _print_response(self, response):
         print(f"Status Code: {response.status_code}")
         try:
@@ -125,8 +116,7 @@ def main():
         print("1. Login")
         print("2. Get Arduino Data (Public Endpoint)")
         print("3. Update Location (Requires Login)")
-        print("4. Get Chat Status (Requires Login)")
-        print("5. Exit")
+        print("4. Exit")
         
         choice = input("Select an option: ").strip()
         
@@ -141,8 +131,6 @@ def main():
             loc = input("Enter new location (e.g. 'Tel Aviv, Israel'): ")
             client.update_location(loc)
         elif choice == '4':
-            client.get_chat_status()
-        elif choice == '5':
             print("Exiting.")
             break
         else:

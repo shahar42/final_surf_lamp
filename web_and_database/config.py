@@ -9,7 +9,6 @@ import os
 import sys
 import logging
 from datetime import timedelta
-import google.generativeai as genai
 from flask_bcrypt import Bcrypt
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -88,14 +87,3 @@ def configure_app(app):
     bcrypt.init_app(app)
     mail.init_app(app)
     limiter.init_app(app)
-
-    # Gemini AI Configuration
-    app.config['CHAT_BOT_ENABLED'] = os.environ.get('CHAT_BOT_ENABLED', 'false').lower() == 'true'
-    app.config['GEMINI_API_KEY'] = os.environ.get('GEMINI_API_KEY')
-    app.config['GEMINI_MODEL'] = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
-
-    if app.config['CHAT_BOT_ENABLED'] and app.config['GEMINI_API_KEY']:
-        genai.configure(api_key=app.config['GEMINI_API_KEY'])
-        logger.info(f"Gemini AI chatbot enabled with model: {app.config['GEMINI_MODEL']}")
-    elif app.config['CHAT_BOT_ENABLED']:
-        logger.warning("CHAT_BOT_ENABLED is true but GEMINI_API_KEY is not set")
