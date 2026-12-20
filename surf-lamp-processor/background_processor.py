@@ -24,7 +24,10 @@ from lamp_repository import (
 from weather_api_client import fetch_surf_data_with_fallback
 import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import get_api_sources_for_location, get_wave_calculation_method, MULTI_SOURCE_LOCATIONS
+from shared_config import (
+    get_api_sources_for_location, get_wave_calculation_method, MULTI_SOURCE_LOCATIONS,
+    PROCESSOR_UPDATE_INTERVAL_SECONDS,
+)
 
 load_dotenv()
 
@@ -345,7 +348,7 @@ def main():
         exit(0 if success else 1)
 
     else:
-        logger.info("PRODUCTION MODE: Running every 15 minutes")
+        logger.info(f"PRODUCTION MODE: Running every {PROCESSOR_UPDATE_INTERVAL_SECONDS // 60} minutes")
 
         # WATCHDOG TEST: Simulate hang if env var is set
         simulate_hang = os.environ.get('SIMULATE_HANG', 'false').lower() == 'true'
@@ -364,7 +367,7 @@ def main():
                     time.sleep(3600)  # Sleep forever, simulating a hung process
 
             import schedule
-            schedule.every(15).minutes.do(process_all_lamps)
+            schedule.every(PROCESSOR_UPDATE_INTERVAL_SECONDS).seconds.do(process_all_lamps)
 
             heartbeat_counter = 0
             while True:
