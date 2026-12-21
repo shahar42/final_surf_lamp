@@ -28,7 +28,7 @@ MAX_REVIVES = 3  # Maximum restart attempts
 SERVICE_NAME = 'surf-lamp-processor'
 
 # Render API Configuration
-RENDER_API_KEY = os.environ.get('RENDER_API_KEY', 'rnd_j6WyOXSMG0bGFbqyYKMBaxUgzF4s')
+RENDER_API_KEY = os.environ.get('RENDER_API_KEY')
 RENDER_SERVICE_ID = os.environ.get('RENDER_PROCESSOR_SERVICE_ID')  # Set this in .env
 
 # Database

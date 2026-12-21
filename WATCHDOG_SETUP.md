@@ -50,7 +50,7 @@ Add to your `.env` file:
 ```bash
 # Watchdog Configuration
 RENDER_PROCESSOR_SERVICE_ID=srv-d5eerd9r0fns73d52t80
-RENDER_API_KEY=rnd_j6WyOXSMG0bGFbqyYKMBaxUgzF4s  # (Already exists)
+RENDER_API_KEY=<RENDER_API_KEY>  # (Already exists)
 ```
 
 ### 3. Deploy Processor Changes

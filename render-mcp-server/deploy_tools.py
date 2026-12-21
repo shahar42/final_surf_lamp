@@ -4,6 +4,7 @@ Full lifecycle management: create, configure, deploy services via API
 """
 
 import asyncio
+import os
 import aiohttp
 import json
 from typing import Dict, List, Optional, Any
@@ -37,10 +38,13 @@ def validate_service_commands(build_command: str, start_command: str) -> List[st
 async def make_render_request(
     method: str,
     endpoint: str,
-    api_key: str,
+    api_key: Optional[str],
     data: Optional[Dict] = None
 ) -> Dict:
-    """Make authenticated request to Render API"""
+    """Make authenticated request to Render API (key from RENDER_API_KEY unless given)"""
+    api_key = api_key or os.getenv("RENDER_API_KEY")
+    if not api_key:
+        raise Exception("RENDER_API_KEY is not set")
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Accept": "application/json"
@@ -81,7 +85,7 @@ def register_deployment_tools(mcp: FastMCP):
         branch: str = "master",
         runtime: str = "python",
         owner_id: str = "tea-ctl9m2rv2p9s738eghng",
-        api_key: str = "rnd_j6WyOXSMG0bGFbqyYKMBaxUgzF4s"
+        api_key: Optional[str] = None
     ) -> str:
         """
         Create a new background worker service on Render.
@@ -121,7 +125,7 @@ def register_deployment_tools(mcp: FastMCP):
             branch: Git branch to deploy from (verify this branch exists in the repository)
             runtime: Service runtime (python, node, etc.)
             owner_id: Render owner/team ID
-            api_key: Render API key
+            api_key: Render API key (defaults to the RENDER_API_KEY env var)
         """
 
         payload = {
@@ -184,7 +188,7 @@ Check the Render dashboard for build logs and deployment status."""]
         branch: str = "master",
         runtime: str = "python",
         owner_id: str = "tea-ctl9m2rv2p9s738eghng",
-        api_key: str = "rnd_j6WyOXSMG0bGFbqyYKMBaxUgzF4s"
+        api_key: Optional[str] = None
     ) -> str:
         """
         Create a new web service on Render.
@@ -224,7 +228,7 @@ Check the Render dashboard for build logs and deployment status."""]
             branch: Git branch to deploy from (verify this branch exists in the repository)
             runtime: Service runtime
             owner_id: Render owner/team ID
-            api_key: Render API key
+            api_key: Render API key (defaults to the RENDER_API_KEY env var)
         """
 
         payload = {
@@ -283,7 +287,7 @@ The service is now building and will be available at the URL above once deployed
     async def trigger_deploy(
         service_id: str,
         clear_cache: bool = False,
-        api_key: str = "rnd_j6WyOXSMG0bGFbqyYKMBaxUgzF4s"
+        api_key: Optional[str] = None
     ) -> str:
         """
         Trigger a manual deployment for a service.
@@ -291,7 +295,7 @@ The service is now building and will be available at the URL above once deployed
         Args:
             service_id: Render service ID
             clear_cache: Whether to clear build cache
-            api_key: Render API key
+            api_key: Render API key (defaults to the RENDER_API_KEY env var)
         """
 
         # Render API expects string values: "clear" or "do_not_clear"

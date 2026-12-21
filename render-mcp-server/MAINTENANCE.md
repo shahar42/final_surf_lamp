@@ -291,7 +291,7 @@ python3 /tmp/test_make_render_request.py
 2. **Restart MCP server properly**:
 ```bash
 cd /home/shahar42/Git_Surf_Lamp_Agent/render-mcp-server
-export RENDER_API_KEY=rnd_j6WyOXSMG0bGFbqyYKMBaxUgzF4s
+export RENDER_API_KEY=<RENDER_API_KEY>
 export OWNER_ID=tea-ctl9m2rv2p9s738eghng
 python3 render_mcp_server.py
 ```
