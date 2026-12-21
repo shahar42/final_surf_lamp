@@ -118,19 +118,21 @@ async def run_curl(url: str, method: str = "GET", data: Optional[Dict] = None) -
     if method != "GET":
         cmd.extend(["-X", method])
 
-    # Add JSON data for POST requests
-    if data:
-        cmd.extend(["-d", json.dumps(data)])
+    # Send JSON body on stdin, so values (e.g. secrets) never appear in `ps`
+    body = json.dumps(data).encode() if data else None
+    if body is not None:
+        cmd.extend(["--data-binary", "@-"])
 
     cmd.append(url)
 
     try:
         process = await asyncio.create_subprocess_exec(
             *cmd,
+            stdin=subprocess.PIPE if body is not None else None,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE
         )
-        stdout, stderr = await process.communicate()
+        stdout, stderr = await process.communicate(input=body)
 
         if process.returncode != 0:
             raise Exception(f"Curl failed: {stderr.decode()}")
@@ -863,7 +865,11 @@ async def render_get_env_vars(service_id: Optional[str] = None, show_values: boo
             # Determine if this is sensitive
             is_sensitive = any(keyword in key.upper() for keyword in sensitive_keywords)
 
-            if show_values or not is_sensitive:
+            has_url_credentials = re.search(r'://[^/@\s]+@', value or '') is not None
+
+            if not show_values and has_url_credentials:
+                display_value = re.sub(r'://([^:/@\s]+):[^@\s]*@', r'://\1:***@', value)[:50]
+            elif show_values or not is_sensitive:
                 # Show full value (or first 50 chars if too long)
                 display_value = value[:50] + ('...' if len(value) > 50 else '')
             else:
@@ -882,6 +888,72 @@ async def render_get_env_vars(service_id: Optional[str] = None, show_values: boo
 
     except Exception as e:
         return f"ERROR: Error fetching environment variables: {str(e)}"
+
+async def _env_var_exists(service_id: str, key: str) -> bool:
+    response = await run_curl(f"{RENDER_BASE_URL}/v1/services/{service_id}/env-vars?limit=100")
+    env_vars = response if isinstance(response, list) else []
+    return any(item.get('envVar', {}).get('key') == key for item in env_vars)
+
+
+@mcp.tool()
+async def render_set_env_var(key: str, value: str, service_id: Optional[str] = None) -> str:
+    """
+    Add or update one environment variable on a Render service.
+
+    Takes effect on the next deploy or restart; this tool does not redeploy.
+    The value is never echoed back.
+
+    Args:
+        key: Variable name, e.g. 'FEATURE_FLAG'
+        value: New value
+        service_id: Service name or ID. Defaults to first web service.
+    """
+    try:
+        target_service_id = await get_service_id(service_id)
+        if not target_service_id:
+            return "❌ No service found. Please specify a service name or ID."
+        if not key or not key.strip():
+            return "ERROR: key is required"
+
+        existed = await _env_var_exists(target_service_id, key)
+        url = f"{RENDER_BASE_URL}/v1/services/{target_service_id}/env-vars/{key}"
+        await run_curl(url, method="PUT", data={"value": value})
+
+        action = "Updated" if existed else "Added"
+        return (f"SUCCESS: {action} {key} on {target_service_id}\n"
+                f"NOTE: Redeploy or restart the service for it to take effect")
+    except Exception as e:
+        return f"ERROR: Error setting environment variable {key}: {str(e)}"
+
+
+@mcp.tool()
+async def render_delete_env_var(key: str, service_id: Optional[str] = None) -> str:
+    """
+    Delete one environment variable from a Render service.
+
+    Irreversible: the value is gone unless you have it elsewhere.
+    Takes effect on the next deploy or restart; this tool does not redeploy.
+
+    Args:
+        key: Variable name to delete
+        service_id: Service name or ID. Defaults to first web service.
+    """
+    try:
+        target_service_id = await get_service_id(service_id)
+        if not target_service_id:
+            return "❌ No service found. Please specify a service name or ID."
+
+        if not await _env_var_exists(target_service_id, key):
+            return f"ERROR: {key} is not set on {target_service_id}"
+
+        url = f"{RENDER_BASE_URL}/v1/services/{target_service_id}/env-vars/{key}"
+        await run_curl(url, method="DELETE")
+
+        return (f"SUCCESS: Deleted {key} from {target_service_id}\n"
+                f"NOTE: Redeploy or restart the service for it to take effect")
+    except Exception as e:
+        return f"ERROR: Error deleting environment variable {key}: {str(e)}"
+
 
 @mcp.tool()
 async def render_delete_service(service_id: str) -> str:
