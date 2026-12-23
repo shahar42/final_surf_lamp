@@ -570,7 +570,7 @@ SQLite engine, `responses` for HTTP, fixtures for API payloads.
 | Pri | Test | Asserts |
 |---|---|---|
 | P0 | `test_one_wave_fetch_per_active_location` | |
-| P0 | `test_shared_wind_fetched_once_per_cycle` | current Israel-only behaviour; delete when reverted |
+| P0 | `test_each_location_gets_its_own_wind` | wind comes from each location's own coordinates |
 | P0 | `test_wind_fallback_to_owm_when_open_meteo_fails` | |
 | P0 | `test_identical_data_increments_counter_keeps_timestamp` | |
 | P0 | `test_changed_data_resets_counter_updates_timestamp` | |

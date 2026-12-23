@@ -118,6 +118,17 @@ class TestSingleFetch:
         assert out is not None
         assert no_sleep == [60]
 
+    @pytest.mark.parametrize("failure", [{"status": 429}, {"body": requests.exceptions.Timeout()}])
+    @responses.activate
+    def test_no_waiting_when_a_fallback_exists(self, failure, no_sleep):
+        """Waiting here would stall every location by minutes per cycle."""
+        responses.add(responses.GET, MARINE_URL, **failure)
+        responses.add(responses.GET, OWM_URL, json={"wind": {"speed": 1, "deg": 2}})
+
+        out = fetch_surf_data_with_fallback(None, [MARINE_URL, OWM_URL])
+        assert out["wind_speed_mps"] == 1
+        assert no_sleep == []
+
     @responses.activate
     def test_api_key_sent_as_bearer(self):
         responses.add(responses.GET, OWM_URL, json={"wind": {"speed": 1, "deg": 2}})

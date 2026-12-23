@@ -41,7 +41,9 @@ def fetch_surf_data_with_fallback(api_key, endpoints, wave_calculation_method='a
         priority = f"[{idx}/{len(endpoints)}]"
         logger.info(f"📡 Trying endpoint {priority}: {endpoint[:70]}...")
 
-        result = fetch_surf_data(api_key, endpoint, wave_calculation_method)
+        result = fetch_surf_data(
+            api_key, endpoint, wave_calculation_method, has_fallback=idx < len(endpoints)
+        )
         if result:
             if idx > 1:
                 logger.info(f"✅ Fallback successful - used endpoint {priority}")
@@ -55,7 +57,7 @@ def fetch_surf_data_with_fallback(api_key, endpoints, wave_calculation_method='a
     return None
 
 
-def fetch_surf_data(api_key, endpoint, wave_calculation_method='api'):
+def fetch_surf_data(api_key, endpoint, wave_calculation_method='api', has_fallback=False):
     """
     Fetch surf data from external API and standardize using config.
 
@@ -63,6 +65,8 @@ def fetch_surf_data(api_key, endpoint, wave_calculation_method='api'):
         api_key: Optional API key for authentication
         endpoint: API endpoint URL
         wave_calculation_method: 'api' (default) or 'formula' for wind-based wave calculation
+        has_fallback: True if the caller has another endpoint to try. Then a timeout or
+            429 fails at once instead of waiting minutes, which would stall every location.
     """
     logger.info(f"🌊 Fetching surf data from: {endpoint} (method: {wave_calculation_method})")
 
@@ -78,7 +82,7 @@ def fetch_surf_data(api_key, endpoint, wave_calculation_method='api'):
         if api_key and api_key.strip():
             headers['Authorization'] = f'Bearer {api_key}'
 
-        max_retries = 3
+        max_retries = 1 if has_fallback else 3
         base_delay = 60
         timeout_seconds = 30 if "openweathermap.org" in endpoint else 15
 

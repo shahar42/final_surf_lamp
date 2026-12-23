@@ -130,22 +130,6 @@ def process_all_lamps():
         total_arduinos_updated = 0
         total_api_calls = 0
 
-        # TEMPORARY (Israel-only deployment): fetch wind once from Sdot Yam and
-        # reuse it for every location, instead of one wind call per location.
-        # This is what actually cuts the request volume hitting Open-Meteo's
-        # rate-limited wind endpoint. Revert this commit to restore per-location
-        # wind fetching once locations outside Israel go active again.
-        shared_wind_sources = get_api_sources_for_location("Sdot Yam")['wind']
-        shared_wind_data = fetch_surf_data_with_fallback(None, shared_wind_sources, 'api')
-        total_api_calls += 1
-        if shared_wind_data:
-            logger.info(
-                f"🌬️ Shared wind data (Sdot Yam) for this cycle: "
-                f"{shared_wind_data.get('wind_speed_mps')} m/s @ {shared_wind_data.get('wind_direction_deg')}°"
-            )
-        else:
-            logger.error("❌ Failed to fetch shared wind data from Sdot Yam - no location will get wind data this cycle")
-
         for location in active_locations:
             logger.info(f"Processing Location: {location}")
 
@@ -158,7 +142,7 @@ def process_all_lamps():
             api_sources = get_api_sources_for_location(location)
             wave_calculation_method = get_wave_calculation_method(location)
 
-            total_api_calls += 1
+            total_api_calls += 2
             use_wind_calculation = wave_calculation_method == 'formula'
 
             wave_data = fetch_surf_data_with_fallback(
@@ -166,7 +150,13 @@ def process_all_lamps():
                 api_sources['wave'],
                 wave_calculation_method
             )
-            wind_data = shared_wind_data
+            wind_data = fetch_surf_data_with_fallback(
+                None,
+                api_sources['wind'],
+                wave_calculation_method
+            )
+            if not wind_data:
+                logger.error(f"❌ No wind data obtained for location {location} (all wind endpoints failed)")
 
             # Combine data - for non-formula locations, wind-based wave calculation is NOT a fallback
             combined_surf_data = {}

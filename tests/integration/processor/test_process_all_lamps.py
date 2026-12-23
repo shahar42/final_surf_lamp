@@ -1,9 +1,8 @@
 """
 Integration tests for background_processor.process_all_lamps against SQLite.
 
-Covers the per-cycle contract: one wave fetch per active location, one
-shared wind fetch per cycle (current Israel-only behaviour), staleness
-counting, and how failures of one location or one source affect the rest.
+Covers the per-cycle contract: one wave and one wind fetch per active
+location, each with that location's own coordinates, staleness counting, and how failures of one location or one source affect the rest.
 """
 
 from datetime import datetime
@@ -22,13 +21,20 @@ class TestFetchPlan:
         assert background_processor.process_all_lamps() is True
         assert len(fetch.wave_calls) == 3
 
-    def test_shared_wind_fetched_once_per_cycle(self, seed, fetch):
-        """Temporary Israel-only behaviour (f80464d): wind comes from Sdot Yam's
-        sources once per cycle and is reused for every location. Delete this
-        test when per-location wind fetching is restored."""
-        seed(["Sdot Yam", "Hilton Beach (Tel Aviv)", "Bat Galim (Haifa)"])
-        background_processor.process_all_lamps()
-        assert len(fetch.wind_calls) == 1
+    def test_each_location_gets_its_own_wind(self, seed, session, monkeypatch):
+        from shared_config import get_api_sources_for_location
+        speeds = {"Sdot Yam": 3.0, "Hilton Beach (Tel Aviv)": 1.0, "Bat Galim (Haifa)": 5.0}
+        by_url = {get_api_sources_for_location(n)["wind"][0]: v for n, v in speeds.items()}
+
+        def fake_fetch(api_key, endpoints, method="api"):
+            if "marine-api" in endpoints[0]:
+                return dict(WAVE)
+            return {"wind_speed_mps": by_url[endpoints[0]], "wind_direction_deg": 90}
+
+        monkeypatch.setattr(background_processor, "fetch_surf_data_with_fallback", fake_fetch)
+        seed(list(speeds))
+        assert background_processor.process_all_lamps() is True
+        assert {n: location_row(session, n).wind_speed_mps for n in speeds} == speeds
 
     def test_location_without_arduinos_not_fetched(self, seed, fetch, session):
         import data_base

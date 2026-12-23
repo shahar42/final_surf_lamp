@@ -12,7 +12,6 @@ Detailed plans live in their own file in this folder and are linked here.
 
 - **Random fetch timing on lamps** (firmware, `~/ocean_pulse`) — lamps use a fixed 13-min interval, so a mass power/router outage keeps them fetching in sync. Plan: re-pick `13 min ± 90 s` with `esp_random()` after every fetch, plus a random 0–60 s wait before the fetch after WiFi reconnects; make the status page's `time_until_next_fetch_ms` use the chosen interval. Not needed at ~200 lamps spread across Israel; revisit at ~1000+ lamps or many lamps on one network/area.
 - **Make gevent workers real** (`psycogreen`) — `web_and_database/gunicorn.conf.py` runs 4 gevent workers, but psycopg2 is not patched, so each DB query blocks its whole worker (effectively 4 single-request workers). Fine at ~200 lamps; needed before relying on gevent concurrency. When added, keep `workers × (pool_size + max_overflow)` within the Supabase pooler's client limit. Same root: Render logs `MonkeyPatchWarning` (ssl patched after import) because gevent patches only when gunicorn starts a worker, after `preload_app` already imported the app.
-- **Per-location wind fetching** — the processor fetches wind once from Sdot Yam for all locations (marked TEMPORARY in `surf-lamp-processor/background_processor.py`). Revert when locations outside Israel go active.
 - **MQTT instead of HTTP polling** — see [mqtt_migration.md](mqtt_migration.md).
 - **HTTP + OTA updates** — see [PLAN_HTTP_DOWNGRADE_OTA.md](PLAN_HTTP_DOWNGRADE_OTA.md).
 
