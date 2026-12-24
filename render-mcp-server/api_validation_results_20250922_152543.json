@@ -68,7 +68,7 @@
           "overall_match": true
         },
         {
-          "url": "http://api.openweathermap.org/data/2.5/weather?q=Hadera&appid=d6ef64df6585b7e88e51c221bbd41c2b",
+          "url": "http://api.openweathermap.org/data/2.5/weather?q=Hadera&appid=<OPENWEATHERMAP_API_KEY>",
           "priority": 2,
           "status": "success",
           "raw_data": {
@@ -119,7 +119,7 @@
             "wind_speed_mps": 5.04,
             "wind_direction_deg": 321,
             "timestamp": 1758543943,
-            "source_endpoint": "http://api.openweathermap.org/data/2.5/weather?q=Hadera&appid=d6ef64df6585b7e88e51c221bbd41c2b"
+            "source_endpoint": "http://api.openweathermap.org/data/2.5/weather?q=Hadera&appid=<OPENWEATHERMAP_API_KEY>"
           },
           "field_comparisons": {
             "wave_height_m": {

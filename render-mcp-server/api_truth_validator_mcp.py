@@ -30,7 +30,7 @@ except ImportError as e:
                 "type": "wave"
             },
             {
-                "url": "http://api.openweathermap.org/data/2.5/weather?q=Hadera&appid=d6ef64df6585b7e88e51c221bbd41c2b",
+                "url": "http://api.openweathermap.org/data/2.5/weather?q=Hadera&appid=<OPENWEATHERMAP_API_KEY>",
                 "priority": 2,
                 "type": "wind"
             }
