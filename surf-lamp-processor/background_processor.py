@@ -21,6 +21,7 @@ from lamp_repository import (
     update_location_conditions,
     update_processor_heartbeat
 )
+from log_redaction import RedactingFormatter
 from weather_api_client import fetch_surf_data_with_fallback
 import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -31,15 +32,14 @@ from shared_config import (
 
 load_dotenv()
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        RotatingFileHandler('lamp_processor.log', maxBytes=5*1024*1024, backupCount=1),
-        logging.StreamHandler()
-    ]
-)
+# Configure logging (the formatter masks API keys)
+_log_handlers = [
+    RotatingFileHandler('lamp_processor.log', maxBytes=5*1024*1024, backupCount=1),
+    logging.StreamHandler()
+]
+for _handler in _log_handlers:
+    _handler.setFormatter(RedactingFormatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s'))
+logging.basicConfig(level=logging.INFO, handlers=_log_handlers)
 logger = logging.getLogger(__name__)
 
 # Database connection
