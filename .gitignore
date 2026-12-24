@@ -186,3 +186,6 @@ web_and_database/vapid_private_key.pem
 
 # native firmware test binaries
 tests/unit/firmware/build/
+
+# Local database
+team_manager/staff_command.db
