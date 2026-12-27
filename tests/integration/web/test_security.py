@@ -74,9 +74,9 @@ class TestDecorators:
         assert any("Admin access required" in m for m in flashes(client))
 
     def test_admin_required_with_stale_session_email(self, client):
-        """Session names a user that no longer exists -> treated as non-admin."""
+        """Session names a user that no longer exists -> logged out."""
         with client.session_transaction() as s:
             s["user_email"] = "deleted@example.com"
             s["user_id"] = 999
         resp = client.get("/admin/stats")
-        assert resp.status_code == 302 and resp.headers["Location"].endswith("/dashboard")
+        assert resp.status_code == 302 and resp.headers["Location"].endswith("/login")

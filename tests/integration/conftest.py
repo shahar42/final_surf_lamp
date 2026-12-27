@@ -182,13 +182,18 @@ def lamp(make_location, make_user, make_arduino):
 
 
 @pytest.fixture
-def login(client):
+def login(client, flask_app):
     """Put a user into the session the way utils.login_session does."""
+    from utils.login_session import password_fingerprint
+
     def _login(user):
+        with flask_app.app_context():
+            fingerprint = password_fingerprint(user.password_hash)
         with client.session_transaction() as s:
             s["user_email"] = user.email
             s["user_id"] = user.user_id
             s["username"] = user.username
+            s["password_fingerprint"] = fingerprint
         return client
     return _login
 

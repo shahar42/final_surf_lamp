@@ -100,7 +100,8 @@ def register():
 
         if success and user_data:
             # Auto-login, remembered
-            start_login_session(user_data['user_id'], user_data['email'], user_data['username'], remember=True)
+            start_login_session(user_data['user_id'], user_data['email'], user_data['username'],
+                                hashed_password, remember=True)
             logger.info(f"✅ Auto-login after registration: {user_data['username']} ({user_data['email']})")
             flash(message, 'success_short')
             return redirect(url_for('dashboard.dashboard'))
@@ -142,7 +143,8 @@ def login():
 
             if bcrypt.check_password_hash(user.password_hash, password):
                 logger.info(f"✅ Login successful for user: {user.username} ({user.email})")
-                start_login_session(user.user_id, user.email, user.username, remember=form.remember_me.data)
+                start_login_session(user.user_id, user.email, user.username,
+                                    user.password_hash, remember=form.remember_me.data)
                 return redirect(url_for('dashboard.dashboard'))
             else:
                 logger.warning(f"❌ Login failed - invalid password for email: {email}")

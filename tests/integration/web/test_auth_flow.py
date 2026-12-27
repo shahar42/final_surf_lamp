@@ -248,6 +248,38 @@ class TestPasswordReset:
         assert bcrypt.check_password_hash(user.password_hash, "brand-new-password-1")
         assert db_session.query(PasswordResetToken).one().used_at is not None
 
+    def test_reset_logs_out_other_devices(self, client, flask_app, lamp, sent):
+        creds = {"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"}
+        other_device = flask_app.test_client()
+        other_device.post("/login", data=creds)
+        assert other_device.get("/themes").status_code == 200
+
+        client.post("/forgot-password", data={"email": lamp[1].email})
+        new_password = "brand-new-password-1"
+        client.post(f"/reset-password/{sent[0][1]}", data={"new_password": new_password, "confirm_password": new_password})
+
+        assert other_device.get("/themes").headers["Location"].endswith("/login")
+        assert other_device.get("/login").status_code == 200  # login form, no redirect loop
+        client.post("/login", data={**creds, "password": new_password})
+        assert client.get("/themes").status_code == 200
+
+    def test_reset_from_logged_in_browser_keeps_success_message(self, client, lamp, sent, login):
+        login(lamp[1])
+        client.post("/forgot-password", data={"email": lamp[1].email})
+        new_password = "brand-new-password-1"
+        resp = client.post(f"/reset-password/{sent[0][1]}", data={"new_password": new_password, "confirm_password": new_password},
+                           follow_redirects=True)
+        assert resp.request.path == "/login"
+        assert b"Password reset successfully" in resp.data
+
+    def test_login_from_before_fingerprints_is_adopted(self, client, lamp, login):
+        login(lamp[1])
+        with client.session_transaction() as s:
+            del s["password_fingerprint"]
+        assert client.get("/themes").status_code == 200
+        with client.session_transaction() as s:
+            assert s["password_fingerprint"]
+
     def test_reset_token_single_use(self, client, lamp, sent):
         client.post("/forgot-password", data={"email": lamp[1].email})
         _, token = sent[0]
