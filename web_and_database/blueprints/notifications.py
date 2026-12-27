@@ -7,6 +7,7 @@ from flask import Blueprint, request, jsonify, current_app, session
 from pywebpush import webpush, WebPushException
 from data_base import SessionLocal, User, NotificationSubscription
 from utils.decorators import admin_required
+from utils.login_session import is_logged_in
 
 bp = Blueprint('notifications', __name__, url_prefix='/notifications')
 
@@ -155,10 +156,10 @@ def subscribe():
     if not subscription_info:
         return jsonify({'error': 'No subscription info provided'}), 400
     
-    user_id = session.get('user_id')
-    if not user_id:
+    if not is_logged_in():
         return jsonify({'error': 'User must be logged in to subscribe'}), 401
-        
+
+    user_id = session['user_id']
     endpoint = subscription_info.get('endpoint')
     keys = subscription_info.get('keys', {})
     p256dh = keys.get('p256dh')

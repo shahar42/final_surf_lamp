@@ -183,7 +183,7 @@ def lamp(make_location, make_user, make_arduino):
 
 @pytest.fixture
 def login(client):
-    """Put a user into the session the way auth._set_user_session does."""
+    """Put a user into the session the way utils.login_session does."""
     def _login(user):
         with client.session_transaction() as s:
             s["user_email"] = user.email

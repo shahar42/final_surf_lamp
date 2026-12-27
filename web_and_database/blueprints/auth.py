@@ -18,6 +18,7 @@ from shared_config import DEFAULT_LED_THEME
 from security_config import SecurityConfig
 from forms import RegistrationForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
 from data_base import SessionLocal, User, PasswordResetToken, add_user_and_lamp
+from utils.login_session import is_logged_in, start_login_session
 from utils.mail import send_reset_email
 
 logger = logging.getLogger(__name__)
@@ -47,24 +48,6 @@ def _validate_arduino_id_from_qr(arduino_id_param):
         return None, 'Invalid QR code. Please scan the QR code from your Surf Lamp box.'
 
 
-def _set_user_session(user, remember_me=False):
-    """Set session variables after successful login.
-
-    Args:
-        user: User object with email, user_id, username
-        remember_me: If True, enables persistent session (30 days)
-    """
-    session.permanent = remember_me
-    session['user_email'] = user.email
-    session['user_id'] = user.user_id
-    session['username'] = user.username
-
-    if remember_me:
-        logger.info(f"🔒 Remember me enabled for user: {user.username} (30 days)")
-    else:
-        logger.info(f"⏱️ Session-only login for user: {user.username}")
-
-
 @bp.route("/register", methods=['GET', 'POST'])
 @limiter.limit(lambda: SecurityConfig.RATE_LIMITS['auth_register'])
 def register():
@@ -76,7 +59,7 @@ def register():
     the lamp derives at boot. A legacy QR card can still pre-fill the ID via
     ?id=, in which case the MAC field is optional.
     """
-    if 'user_email' in session:
+    if is_logged_in():
         return redirect(url_for('dashboard.dashboard'))
 
     form = RegistrationForm()
@@ -116,10 +99,8 @@ def register():
         )
 
         if success and user_data:
-            # Auto-login: set session variables
-            session['user_email'] = user_data['email']
-            session['user_id'] = user_data['user_id']
-            session['username'] = user_data['username']
+            # Auto-login, remembered
+            start_login_session(user_data['user_id'], user_data['email'], user_data['username'], remember=True)
             logger.info(f"✅ Auto-login after registration: {user_data['username']} ({user_data['email']})")
             flash(message, 'success_short')
             return redirect(url_for('dashboard.dashboard'))
@@ -140,7 +121,7 @@ def login():
     """
     Handles user login.
     """
-    if 'user_email' in session:
+    if is_logged_in():
         return redirect(url_for('dashboard.dashboard'))
         
     form = LoginForm()
@@ -161,7 +142,7 @@ def login():
 
             if bcrypt.check_password_hash(user.password_hash, password):
                 logger.info(f"✅ Login successful for user: {user.username} ({user.email})")
-                _set_user_session(user, form.remember_me.data)
+                start_login_session(user.user_id, user.email, user.username, remember=form.remember_me.data)
                 return redirect(url_for('dashboard.dashboard'))
             else:
                 logger.warning(f"❌ Login failed - invalid password for email: {email}")

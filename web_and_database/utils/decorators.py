@@ -1,17 +1,18 @@
 from functools import wraps
 from flask import flash, redirect, url_for, session
 from data_base import SessionLocal, User
+from utils.login_session import is_logged_in
 
 def login_required(f):
     """
     Decorator to ensure a user is logged in before accessing a route.
 
-    If the user is not logged in (i.e., 'user_email' not in session), it flashes
+    If the user is not logged in (see utils/login_session.py), it flashes
     an error message and redirects them to the login page.
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if 'user_email' not in session:
+        if not is_logged_in():
             flash('Please log in to access this page.', 'error')
             return redirect(url_for('auth.login')) # Updated to use auth.login
         return f(*args, **kwargs)
@@ -26,7 +27,7 @@ def admin_required(f):
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if 'user_email' not in session:
+        if not is_logged_in():
             flash('Please log in to access this page.', 'error')
             return redirect(url_for('auth.login')) # Updated to use auth.login
 

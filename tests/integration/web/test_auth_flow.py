@@ -83,6 +83,7 @@ class TestRegister:
         assert "marine-api.open-meteo.com" in loc.wave_api_url
         with client.session_transaction() as s:
             assert s["user_email"] == "fan@example.com"  # auto-login
+            assert s.permanent is True
 
     def test_register_duplicate_arduino_id_rejected(self, client, lamp, db_session):
         from data_base import User
@@ -142,6 +143,30 @@ class TestLogin:
         client.post("/login", data={"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"})
         with client.session_transaction() as s:
             assert s.permanent is True
+
+    def test_remembered_login_is_renewed_by_visits(self, client, lamp):
+        """Two visits 300 days apart: the second is past the first cookie's 400 days."""
+        with freeze_time("2026-01-15 10:00:00") as clock:
+            client.post("/login", data={"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"})
+            assert "Set-Cookie" not in client.get("/themes").headers  # already renewed today
+            for _ in range(2):
+                clock.tick(timedelta(days=300))
+                resp = client.get("/themes")
+                assert resp.status_code == 200
+                assert "Expires=" in resp.headers["Set-Cookie"]
+
+    def test_remembered_login_ends_after_400_days_unused(self, client, lamp):
+        with freeze_time("2026-01-15 10:00:00") as clock:
+            client.post("/login", data={"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"})
+            clock.tick(timedelta(days=401))
+            assert client.get("/themes").headers["Location"].endswith("/login")
+
+    def test_public_endpoint_never_carries_the_login_cookie(self, client, lamp):
+        with freeze_time("2026-01-15 10:00:00") as clock:
+            client.post("/login", data={"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"})
+            clock.tick(timedelta(days=2))
+            resp = client.get("/api/locations/Sdot Yam/conditions")
+            assert "Set-Cookie" not in resp.headers
 
     def test_login_wrong_password(self, client, lamp):
         resp = client.post("/login", data={"email": lamp[1].email, "password": "nope-nope-nope"})

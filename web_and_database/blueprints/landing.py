@@ -1,10 +1,11 @@
 import os
 import logging
-from flask import Blueprint, render_template, request, flash, redirect, url_for, send_from_directory, session
+from flask import Blueprint, render_template, request, flash, redirect, url_for, send_from_directory
 from flask_limiter.util import get_remote_address
 from config import limiter
 from security_config import SecurityConfig
 from waitlist_db import add_to_waitlist, get_waitlist_count
+from utils.login_session import is_logged_in
 from utils.mail import send_waitlist_confirmation
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ def index():
 
     If the user is logged in, redirects to dashboard.
     """
-    if 'user_email' in session:
+    if is_logged_in():
         return redirect(url_for('dashboard.dashboard'))
 
     return send_from_directory(get_landing_page_dir(), 'index.html')

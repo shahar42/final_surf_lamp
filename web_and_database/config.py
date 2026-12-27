@@ -62,8 +62,8 @@ def configure_app(app):
     app.config['SESSION_COOKIE_HTTPONLY'] = True  # No JavaScript access
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'  # CSRF protection
     app.config['SESSION_COOKIE_NAME'] = 'surf_lamp_session'  # Explicit cookie name
-    app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
-    app.config['SESSION_REFRESH_EACH_REQUEST'] = False  # Don't reset expiry on every request (CRITICAL for remember me)
+    app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=400)  # Longest a browser will keep a cookie; renewed on visits
+    app.config['SESSION_REFRESH_EACH_REQUEST'] = False  # utils/login_session.py renews logins; keeps cookies off cached responses
 
     # Mail Config
     app.config.update(
