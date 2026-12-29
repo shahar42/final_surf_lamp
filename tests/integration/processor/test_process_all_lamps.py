@@ -10,6 +10,7 @@ from datetime import datetime
 import pytest
 
 import background_processor
+import location_updater
 
 from .conftest import WAVE, WIND, location_row
 
@@ -31,7 +32,7 @@ class TestFetchPlan:
                 return dict(WAVE)
             return {"wind_speed_mps": by_url[endpoints[0]], "wind_direction_deg": 90}
 
-        monkeypatch.setattr(background_processor, "fetch_surf_data_with_fallback", fake_fetch)
+        monkeypatch.setattr(location_updater, "fetch_surf_data_with_fallback", fake_fetch)
         seed(list(speeds))
         assert background_processor.process_all_lamps() is True
         assert {n: location_row(session, n).wind_speed_mps for n in speeds} == speeds
@@ -151,7 +152,7 @@ class TestWindFallbackEndToEnd:
         from shared_config import get_api_sources_for_location
         real = get_api_sources_for_location("Sdot Yam")
         owm_url = "https://api.openweathermap.org/data/2.5/weather?lat=32.4425&lon=34.8683&appid=test"
-        monkeypatch.setattr(background_processor, "get_api_sources_for_location",
+        monkeypatch.setattr(location_updater, "get_api_sources_for_location",
                             lambda name: {"wave": real["wave"], "wind": [real["wind"][0], owm_url]})
 
         marine = _load("open_meteo_marine.json")

@@ -14,6 +14,7 @@ from utils.decorators import login_required
 from utils.rate_limit import check_location_change_limit, record_location_change
 from utils.threshold_logic import validate_threshold_range
 from data_base import SessionLocal, User, update_user_location
+from utils.location_refresh import refresh_in_background
 from shared_config import LED_THEMES, DEFAULT_WIND_THRESHOLD_KNOTS
 
 logger = logging.getLogger(__name__)
@@ -58,6 +59,7 @@ def update_location():
 
         if success:
             session['user_location'] = new_location
+            refresh_in_background(new_location)
             # Invalidate cached coordinates when user changes location
             from utils.helpers import invalidate_user_coordinates_cache
             invalidate_user_coordinates_cache(user_id)

@@ -18,6 +18,7 @@ from shared_config import DEFAULT_LED_THEME
 from security_config import SecurityConfig
 from forms import RegistrationForm, LoginForm, ForgotPasswordForm, ResetPasswordForm
 from data_base import SessionLocal, User, PasswordResetToken, add_user_and_lamp
+from utils.location_refresh import refresh_in_background
 from utils.login_session import is_logged_in, start_login_session
 from utils.mail import send_reset_email
 
@@ -99,6 +100,7 @@ def register():
         )
 
         if success and user_data:
+            refresh_in_background(location)
             # Auto-login, remembered
             start_login_session(user_data['user_id'], user_data['email'], user_data['username'],
                                 hashed_password, remember=True)

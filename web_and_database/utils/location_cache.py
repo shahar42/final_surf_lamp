@@ -31,7 +31,7 @@ def _build_location_conditions(location_obj) -> Dict[str, Any]:
         'wind_speed_mps': round(location_obj.wind_speed_mps or 0, 2),
         'wind_direction_deg': location_obj.wind_direction_deg or 0,
         'stale_data_warning': (getattr(location_obj, 'consecutive_identical_updates', 0) or 0) > STALE_DATA_THRESHOLD,
-        'data_available': bool(location_obj.wave_height_m or location_obj.wind_speed_mps),
+        'data_available': location_obj.data_available,
     }
 
 
@@ -158,10 +158,11 @@ def get_location_from_db_cached(db, location_name):
 
     location_obj = db.query(Location).filter(Location.location == location_name).first()
 
-    # Update cache
+    # Update cache. Old readings are not kept: a refresh may be seconds away.
     if location_obj:
-        _db_location_cache[location_name] = (location_obj, now)
-        logger.debug(f"💾 DB cache UPDATED for {location_name}")
+        if location_obj.is_fresh:
+            _db_location_cache[location_name] = (location_obj, now)
+            logger.debug(f"💾 DB cache UPDATED for {location_name}")
     else:
         logger.warning(f"⚠️  Location {location_name} not found in database")
 

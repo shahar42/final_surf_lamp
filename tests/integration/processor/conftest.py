@@ -15,6 +15,7 @@ from sqlalchemy.orm import sessionmaker
 
 import background_processor
 import data_base
+import location_updater
 
 WAVE = {"wave_height_m": 1.4, "wave_period_s": 7.0}
 WIND = {"wind_speed_mps": 6.0, "wind_direction_deg": 250}
@@ -101,7 +102,7 @@ class FetchRecorder:
 @pytest.fixture
 def fetch(monkeypatch):
     rec = FetchRecorder()
-    monkeypatch.setattr(background_processor, "fetch_surf_data_with_fallback", rec)
+    monkeypatch.setattr(location_updater, "fetch_surf_data_with_fallback", rec)
     return rec
 
 

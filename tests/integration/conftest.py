@@ -79,6 +79,16 @@ def clean_state(flask_app, fake_redis):
     redis_manager.redis_client = None
 
 
+@pytest.fixture(autouse=True)
+def refreshed(flask_app, monkeypatch):
+    """Beaches the web app asked to refresh. Recorded only: no thread, no HTTP."""
+    from blueprints import api_user, auth, dashboard
+    names = []
+    for module in (api_user, auth, dashboard):
+        monkeypatch.setattr(module, "refresh_in_background", names.append)
+    return names
+
+
 @pytest.fixture
 def client(flask_app):
     return flask_app.test_client()

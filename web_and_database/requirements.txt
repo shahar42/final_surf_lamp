@@ -19,3 +19,4 @@ markdown
 pywebpush
 py-vapid
 pybind11>=2.7.0
+requests>=2.31.0

@@ -8,7 +8,7 @@ ONLY shared location fields, never a lamp owner's thresholds or hours flags.
 """
 
 import json
-from types import SimpleNamespace
+from datetime import datetime, timezone
 from unittest.mock import MagicMock
 
 import pytest
@@ -16,6 +16,7 @@ from freezegun import freeze_time
 
 import redis_manager
 from config import STALE_DATA_THRESHOLD
+from data_base import Location
 from utils import location_cache
 
 
@@ -26,9 +27,10 @@ def make_location(**overrides):
         wind_speed_mps=5,
         wind_direction_deg=180,
         consecutive_identical_updates=0,
+        last_updated=datetime.now(timezone.utc),
     )
     defaults.update(overrides)
-    return SimpleNamespace(**defaults)
+    return Location(**defaults)
 
 
 class RaisingRedis:

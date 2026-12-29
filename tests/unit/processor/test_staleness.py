@@ -1,5 +1,5 @@
 """
-Unit tests for background_processor.is_data_identical
+Unit tests for location_updater.is_data_identical
 
 This comparison drives the consecutive_identical_updates counter, which in
 turn sets the stale_data_warning bit every lamp receives. Too strict and
@@ -9,7 +9,7 @@ upstream API goes unnoticed.
 
 import pytest
 
-from background_processor import is_data_identical
+from location_updater import is_data_identical
 
 BASE = {"wave_height_m": 1.2, "wave_period_s": 8.0, "wind_speed_mps": 5.0, "wind_direction_deg": 180}
 

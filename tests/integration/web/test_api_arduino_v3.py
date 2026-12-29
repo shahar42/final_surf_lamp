@@ -66,7 +66,8 @@ class TestConditions:
         loc = make_location(wave_height_m=None, wind_speed_mps=None)
         user = make_user(location=loc.location)
         make_arduino(14, user, loc.location)
-        surf, _ = decode_v3(get_v3(client, 14).data)
+        # A lamp is refused here (test_stale_conditions.py); other clients get the flag
+        surf, _ = decode_v3(get_v3(client, 14, headers=BROWSER_UA).data)
         assert surf.get_data_available() is False
         assert surf.get_wave_height() == 0
 

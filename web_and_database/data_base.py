@@ -8,6 +8,7 @@ import os
 import sys
 import logging
 import uuid
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import create_engine, Column, Integer, String, Text, ForeignKey, TIMESTAMP, Float, Boolean, Time
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship
 from sqlalchemy.exc import IntegrityError
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 
 # Add parent directory to path to import shared_config
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from shared_config import DEFAULT_BRIGHTNESS, MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M
+from shared_config import DEFAULT_BRIGHTNESS, MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M, LAMP_ONLINE_THRESHOLD_SECONDS
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -168,6 +169,28 @@ class Location(Base):
     last_value_change = Column(TIMESTAMP, server_default=func.now())
 
     arduinos = relationship("Arduino", back_populates="location_data")
+
+    @property
+    def is_fresh(self):
+        """True if the processor updated this beach recently enough to show.
+
+        Beaches with no lamps are not updated, so their last readings can be
+        months old when someone registers there. A beach used for the first
+        time has a current last_updated (column default) but no readings yet.
+        """
+        never_updated = self.wave_height_m is None and self.wind_speed_mps is None
+        if never_updated or not self.last_updated:
+            return False
+        last_updated = self.last_updated
+        if last_updated.tzinfo is None:
+            last_updated = last_updated.replace(tzinfo=timezone.utc)
+        cutoff = datetime.now(timezone.utc) - timedelta(seconds=LAMP_ONLINE_THRESHOLD_SECONDS)
+        return last_updated >= cutoff
+
+    @property
+    def data_available(self):
+        """True if there are fresh readings to show."""
+        return self.is_fresh and bool(self.wave_height_m or self.wind_speed_mps)
 
 class NotificationSubscription(Base):
     __tablename__ = 'notification_subscriptions'
@@ -388,7 +411,6 @@ def update_user_location(user_id, new_location):
         db.close()
 
 def cleanup_expired_password_reset_tokens():
-    from datetime import datetime, timezone, timedelta
     db = SessionLocal()
     try:
         cutoff_time = datetime.now(timezone.utc) - timedelta(hours=24)

@@ -74,7 +74,7 @@ def get_location_conditions(location):
                 'sunset_animation': sunset_info['sunset_trigger'],
                 'day_of_year': sunset_info['day_of_year'],
                 'last_updated': location_data.last_updated.isoformat() if location_data.last_updated else '1970-01-01T00:00:00Z',
-                'data_available': bool(location_data.wave_height_m or location_data.wind_speed_mps)
+                'data_available': location_data.data_available
             }
 
             logger.info(f"✅ Returning public conditions for {location}: wave={conditions['wave_height_cm']}cm")

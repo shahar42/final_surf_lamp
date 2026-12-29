@@ -3,6 +3,12 @@ Gunicorn configuration for high-concurrency surf lamp web service.
 Uses gevent workers for async I/O to handle 10K+ concurrent lamps.
 """
 
+# Must run before anything imports ssl. preload_app loads the app before the
+# workers patch it, and every outgoing HTTPS call then fails with "maximum
+# recursion depth exceeded".
+from gevent import monkey
+monkey.patch_all()
+
 import multiprocessing
 import os
 

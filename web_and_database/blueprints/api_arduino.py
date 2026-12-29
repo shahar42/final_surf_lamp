@@ -131,6 +131,28 @@ def get_hours_status(qr: ArduinoQueryResult):
     return get_hours_status_for_user(qr.user)
 
 
+def must_withhold_data(qr: ArduinoQueryResult, off_hours_active):
+    """True if a lamp would display readings that are too old.
+
+    Off hours has absolute priority: the lamp must still be told to turn off,
+    and it shows no surf data then anyway. Dashboard views get a normal reply
+    with data_available=False.
+    """
+    return is_physical_device() and not off_hours_active and not qr.location.is_fresh
+
+
+def no_fresh_data_response(qr: ArduinoQueryResult):
+    """Refuse a lamp's poll while its beach has no fresh readings.
+
+    The firmware ignores data_available but treats any non-200 as "no data
+    yet": a new lamp keeps its waiting light and retries every 30 seconds.
+    The lamp did poll, so its heartbeat is still recorded.
+    """
+    logger.warning(f"⏳ No fresh data for {qr.location.location} (last updated {qr.location.last_updated}) - lamp {qr.arduino_id} must wait")
+    record_heartbeat(qr.arduino_id)
+    return {'error': 'No fresh surf data yet'}, 503
+
+
 def calculate_thresholds(qr: ArduinoQueryResult):
     """Calculate effective wave and wind thresholds.
 
@@ -209,7 +231,7 @@ def build_surf_data_v1_response(qr: ArduinoQueryResult, sunset_info, effective_w
         'day_of_year': sunset_info['day_of_year'],
         'brightness_multiplier': getattr(qr.user, 'brightness_level', DEFAULT_BRIGHTNESS),
         'last_updated': qr.location.last_updated.isoformat() if qr.location.last_updated else '1970-01-01T00:00:00Z',
-        'data_available': bool(qr.location.wave_height_m or qr.location.wind_speed_mps),
+        'data_available': qr.location.data_available,
         'stale_data_warning': qr.is_stale
     }
 
@@ -232,7 +254,7 @@ def build_surf_data_v2_response(qr: ArduinoQueryResult, location_data, tz_offset
         'brightness_multiplier': brightness_value,
         'fetch_interval_ms': LAMP_FETCH_INTERVAL_MS,
         'last_updated': qr.location.last_updated.isoformat() if qr.location.last_updated else '1970-01-01T00:00:00Z',
-        'data_available': bool(qr.location.wave_height_m or qr.location.wind_speed_mps),
+        'data_available': qr.location.data_available,
         'stale_data_warning': qr.is_stale
     }
 
@@ -294,6 +316,9 @@ def get_arduino_data(arduino_id):
 
             # Check quiet/off hours status
             quiet_hours_active, off_hours_active = get_hours_status(qr)
+
+            if must_withhold_data(qr, off_hours_active):
+                return no_fresh_data_response(qr)
 
             if off_hours_active:
                 logger.info(f"🔴 Off hours active for {qr.user_location} - lamp turned off")
@@ -359,6 +384,9 @@ def get_arduino_surf_data_v2(arduino_id):
 
             # Check quiet/off hours status
             quiet_hours_active, off_hours_active = get_hours_status(qr)
+
+            if must_withhold_data(qr, off_hours_active):
+                return no_fresh_data_response(qr)
 
             if off_hours_active:
                 logger.info(f"🔴 Off hours active for {qr.user_location} - lamp turned off")
@@ -431,6 +459,9 @@ def get_arduino_surf_data_v3(arduino_id):
 
             # Check quiet/off hours status
             quiet_hours_active, off_hours_active = get_hours_status(qr)
+
+            if must_withhold_data(qr, off_hours_active):
+                return no_fresh_data_response(qr)
 
             if off_hours_active:
                 logger.info(f"🔴 Off hours active for {qr.user_location} - lamp turned off")

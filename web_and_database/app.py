@@ -10,6 +10,7 @@ from flask import Flask, render_template, send_from_directory
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import configure_app
 from utils.helpers import convert_wind_direction
+from utils.location_refresh import mask_api_keys_in_logs
 from flask import redirect, url_for
 from blueprints import (
     auth, dashboard, api_user,
@@ -19,6 +20,7 @@ from blueprints import (
 
 def create_app():
     app = Flask(__name__)
+    mask_api_keys_in_logs()
 
     # Configure app
     configure_app(app)
