@@ -90,12 +90,14 @@ class TestRegister:
         before = db_session.query(User).count()
         resp = client.post("/register", data=registration_form(arduino_id="14", email="second@example.com"))
         assert resp.status_code == 200  # re-rendered with error
+        assert b"This lamp is already registered" in resp.data
         assert db_session.query(User).count() == before
 
     def test_register_duplicate_email_rejected(self, client, lamp, db_session):
         from data_base import Arduino
         resp = client.post("/register", data=registration_form(arduino_id=77, email=lamp[1].email))
         assert resp.status_code == 200
+        assert b"This email already has an account" in resp.data
         assert db_session.query(Arduino).filter_by(arduino_id="77").first() is None
 
     def test_register_accepts_max_legacy_id(self, client, db_session):

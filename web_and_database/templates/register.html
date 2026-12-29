@@ -37,6 +37,16 @@
             <p class="text-white/80 mt-2">thanks for using SurfLamp, waves are on their way...</p>
         </div>
 
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+          <!-- Stays on screen: tells the user why the account was not created -->
+          <div role="alert" class="mb-6 px-4 py-3 rounded-lg bg-red-500 text-white font-semibold space-y-1">
+              {% for message in messages %}
+              <div>{{ message }}</div>
+              {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
 
         <form action="{{ url_for('auth.register') }}" method="POST" class="space-y-6">
             {{ form.hidden_tag() }}

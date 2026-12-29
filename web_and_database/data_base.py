@@ -284,7 +284,11 @@ def add_user_and_lamp(name, email, password_hash, arduino_id, location, theme, u
     except IntegrityError as e:
         db.rollback()
         error_msg = str(e.orig)
-        if 'users_email_key' in error_msg: return False, "Email already registered", None
+        # Postgres names the constraint, SQLite (tests) names the column
+        if 'users_email_key' in error_msg or 'users.email' in error_msg:
+            return False, "This email already has an account. Please sign in instead.", None
+        if 'arduinos_pkey' in error_msg or 'arduinos.arduino_id' in error_msg:
+            return False, "This lamp is already registered to an account.", None
         if 'users_username_key' in error_msg: return False, "Username taken", None
         return False, "Registration failed", None
     except Exception as e:
