@@ -51,7 +51,7 @@ class SecurityConfig:
     }
     
     # Password Requirements
-    PASSWORD_MIN_LENGTH = 8
+    PASSWORD_MIN_LENGTH = 6
     PASSWORD_MAX_LENGTH = 128
     PASSWORD_REQUIRE_UPPERCASE = True
     PASSWORD_REQUIRE_LOWERCASE = True  

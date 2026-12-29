@@ -60,11 +60,11 @@ class TestCsrf:
 
 @pytest.mark.integration
 class TestDecorators:
-    def test_login_required_redirects_with_flash(self, client):
+    def test_login_required_redirects_without_a_message(self, client):
         from ..conftest import flashes
         resp = client.get("/dashboard")
         assert resp.status_code == 302 and resp.headers["Location"].endswith("/login")
-        assert any("log in" in m.lower() for m in flashes(client))
+        assert flashes(client) == []
 
     def test_admin_required_redirects_normal_user_to_dashboard(self, client, lamp, login):
         from ..conftest import flashes

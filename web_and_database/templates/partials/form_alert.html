@@ -1,0 +1,6 @@
+{# Messages for the login-type pages. Sits inside the card and stays on screen. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div role="alert" class="form-alert {{ 'form-alert-success' if category.startswith('success') else 'form-alert-error' }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}

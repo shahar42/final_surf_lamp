@@ -325,3 +325,16 @@ class TestLoginRateLimit:
             limiter.reset()
         assert codes[:10] == [302] * 10
         assert codes[10] == 429
+
+
+@pytest.mark.integration
+class TestMessages:
+    def test_opening_the_site_logged_out_shows_no_error(self, client):
+        resp = client.get("/dashboard", follow_redirects=True)
+        assert b"Welcome Back" in resp.data
+        assert b'role="alert"' not in resp.data
+
+    def test_wrong_password_is_explained(self, client):
+        resp = client.post("/login", data={"email": "ghost@example.com", "password": "wrong-one"}, follow_redirects=True)
+        assert b"form-alert-error" in resp.data
+        assert b"Invalid email or password" in resp.data

@@ -7,13 +7,12 @@ def login_required(f):
     """
     Decorator to ensure a user is logged in before accessing a route.
 
-    If the user is not logged in (see utils/login_session.py), it flashes
-    an error message and redirects them to the login page.
+    If the user is not logged in (see utils/login_session.py), it redirects them
+    to the login page. No message: this is how every visitor reaches that page.
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if not is_logged_in():
-            flash('Please log in to access this page.', 'error')
             return redirect(url_for('auth.login')) # Updated to use auth.login
         return f(*args, **kwargs)
     return decorated_function
@@ -28,7 +27,6 @@ def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if not is_logged_in():
-            flash('Please log in to access this page.', 'error')
             return redirect(url_for('auth.login')) # Updated to use auth.login
 
         db = SessionLocal()
