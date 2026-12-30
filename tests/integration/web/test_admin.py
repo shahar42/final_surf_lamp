@@ -12,16 +12,8 @@ ADMIN_ROUTES = [
     ("POST", "/admin/broadcast/create", {"message": "hi", "duration": 2}),
     ("GET", "/admin/arduino-monitor", None),
     ("GET", "/admin/stats", None),
+    ("GET", "/api/admin/arduino-status", None),
 ]
-
-
-@pytest.fixture
-def push(monkeypatch):
-    """Record push broadcasts instead of calling pywebpush."""
-    import blueprints.admin as admin_bp
-    calls = []
-    monkeypatch.setattr(admin_bp, "trigger_push_broadcast", lambda message, target_location=None: calls.append((message, target_location)) or 0)
-    return calls
 
 
 @pytest.fixture
@@ -53,18 +45,10 @@ class TestAccessControl:
         assert client.get("/admin/arduino-monitor").status_code == 200
         assert client.get("/admin/stats").status_code == 200
 
-    def test_fleet_status_api_is_login_only_not_admin_only(self, client, lamp, login):
-        """Pinned current behaviour: /api/admin/arduino-status is reachable by any
-        logged-in user despite the /admin prefix. Tightening it is a product call."""
-        login(lamp[1])
-        assert client.get("/api/admin/arduino-status").status_code == 200
-        client.get("/logout")
-        assert client.get("/api/admin/arduino-status").status_code == 302
-
 
 @pytest.mark.integration
 class TestBroadcasts:
-    def test_create_broadcast_saves_and_pushes(self, client, admin, login, push, db_session):
+    def test_create_broadcast_saves(self, client, admin, login, db_session):
         from data_base import Broadcast
         login(admin)
         resp = client.post("/admin/broadcast/create", json={"message": "Big swell tomorrow", "duration": 5, "target_location": "all"})
@@ -74,9 +58,8 @@ class TestBroadcasts:
         assert b.target_location is None
         assert b.is_active is True
         assert b.expires_at - b.created_at >= timedelta(hours=4, minutes=59)
-        assert push == [("Big swell tomorrow", None)]
 
-    def test_create_broadcast_deactivates_previous(self, client, admin, login, push, db_session):
+    def test_create_broadcast_deactivates_previous(self, client, admin, login, db_session):
         from data_base import Broadcast
         login(admin)
         client.post("/admin/broadcast/create", json={"message": "first", "duration": 2})
@@ -85,21 +68,20 @@ class TestBroadcasts:
         active = db_session.query(Broadcast).filter_by(is_active=True).all()
         assert [b.message for b in active] == ["second"]
 
-    def test_create_broadcast_validation(self, client, admin, login, push):
+    def test_create_broadcast_validation(self, client, admin, login):
         from security_config import SecurityConfig
         login(admin)
         assert client.post("/admin/broadcast/create", json={"message": "   "}).status_code == 400
         assert client.post("/admin/broadcast/create", json={"message": "x" * (SecurityConfig.MAX_BROADCAST_MESSAGE_LENGTH + 1)}).status_code == 400
         assert client.post("/admin/broadcast/create", json={"message": "ok", "target_location": "Atlantis"}).status_code == 400
-        assert push == []
 
-    def test_create_broadcast_sanitizes_html(self, client, admin, login, push, db_session):
+    def test_create_broadcast_sanitizes_html(self, client, admin, login, db_session):
         from data_base import Broadcast
         login(admin)
         client.post("/admin/broadcast/create", json={"message": "<b>bold</b><script>x()</script>"})
         assert db_session.query(Broadcast).one().message == "boldx()"
 
-    def test_targeted_broadcast_only_visible_at_that_beach(self, client, admin, login, push, make_user, make_location, db_session):
+    def test_targeted_broadcast_only_visible_at_that_beach(self, client, admin, login, make_user, make_location, db_session):
         make_location(name="Hilton Beach (Tel Aviv)")
         login(admin)
         client.post("/admin/broadcast/create", json={"message": "Hilton only", "target_location": "Hilton Beach (Tel Aviv)"})
@@ -112,7 +94,7 @@ class TestBroadcasts:
         login(hilton_user)
         assert [b["message"] for b in client.get("/api/broadcasts").get_json()["broadcasts"]] == ["Hilton only"]
 
-    def test_broadcast_dismiss_hides_for_user_only(self, client, admin, login, push, make_user):
+    def test_broadcast_dismiss_hides_for_user_only(self, client, admin, login, make_user):
         login(admin)
         client.post("/admin/broadcast/create", json={"message": "everyone"})
         alice, bob = make_user(), make_user()
@@ -131,7 +113,7 @@ class TestBroadcasts:
         login(lamp[1])
         assert client.post("/api/broadcasts/999/dismiss").status_code == 404
 
-    def test_expired_broadcast_not_listed(self, client, admin, login, push, db_session):
+    def test_expired_broadcast_not_listed(self, client, admin, login, db_session):
         from data_base import Broadcast
         login(admin)
         client.post("/admin/broadcast/create", json={"message": "old news"})
@@ -140,7 +122,7 @@ class TestBroadcasts:
         db_session.commit()
         assert client.get("/api/broadcasts").get_json()["broadcasts"] == []
 
-    def test_broadcast_rate_limit_10_per_hour(self, client, admin, login, push):
+    def test_broadcast_rate_limit_10_per_hour(self, client, admin, login):
         from config import limiter
         login(admin)
         limiter.enabled = True
@@ -155,8 +137,8 @@ class TestBroadcasts:
 
 @pytest.mark.integration
 class TestFleetStatus:
-    def test_arduino_status_api_merges_redis(self, client, lamp, login, fake_redis):
-        login(lamp[1])
+    def test_arduino_status_api_merges_redis(self, client, lamp, make_user, login, fake_redis):
+        login(make_user(username="admin", email="admin@example.com", is_admin=True))
         fake_redis.hset("arduino:last_seen", "14", datetime.now(timezone.utc).timestamp())
         body = client.get("/api/admin/arduino-status").get_json()
         assert body["success"] is True
@@ -166,19 +148,29 @@ class TestFleetStatus:
         assert device["status"] == "active"
         assert device["username"] == lamp[1].username
 
-    def test_arduino_status_api_never_when_no_poll(self, client, lamp, login, db_session):
+    def test_arduino_status_api_keeps_db_time_when_redis_older(self, client, lamp, make_user, login, fake_redis, db_session):
+        from data_base import Arduino
+        ard = db_session.query(Arduino).filter_by(arduino_id="14").one()
+        ard.last_poll_time = datetime(2026, 1, 15, 12, 0, 0)
+        db_session.commit()
+        fake_redis.hset("arduino:last_seen", "14", datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+        login(make_user(username="admin", email="admin@example.com", is_admin=True))
+        device = client.get("/api/admin/arduino-status").get_json()["devices"][0]
+        assert device["last_updated"].startswith("2026-01-15T12:00:00")
+
+    def test_arduino_status_api_never_when_no_poll(self, client, lamp, make_user, login, db_session):
         from data_base import Arduino
         ard = db_session.query(Arduino).filter_by(arduino_id="14").one()
         ard.last_poll_time = None
         db_session.commit()
-        login(lamp[1])
+        login(make_user(username="admin", email="admin@example.com", is_admin=True))
         device = client.get("/api/admin/arduino-status").get_json()["devices"][0]
         assert device["status"] == "never"
 
     def test_arduino_status_api_flags_stale_location_data(self, client, make_location, make_user, make_arduino, login):
         from config import STALE_DATA_THRESHOLD
         loc = make_location(consecutive_identical_updates=STALE_DATA_THRESHOLD + 2)
-        user = make_user(location=loc.location)
+        user = make_user(location=loc.location, is_admin=True)
         make_arduino(14, user, loc.location)
         login(user)
         device = client.get("/api/admin/arduino-status").get_json()["devices"][0]

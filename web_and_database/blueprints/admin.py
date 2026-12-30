@@ -9,7 +9,6 @@ from utils.sorter import sort_by_wave_height
 from forms import sanitize_input
 from data_base import SessionLocal, User, Broadcast, BroadcastDismissal, Arduino, Location
 from sqlalchemy.orm import joinedload
-from blueprints.notifications import trigger_push_broadcast
 from redis_manager import get_redis_client
 
 logger = logging.getLogger(__name__)
@@ -81,7 +80,7 @@ def get_device_status(last_poll_time, now):
 
 
 def save_broadcast(user_id, username, message, target_location, expires_at):
-    """Save broadcast to database and trigger push notifications.
+    """Save broadcast to database.
 
     Args:
         user_id: Admin user ID
@@ -107,13 +106,6 @@ def save_broadcast(user_id, username, message, target_location, expires_at):
         )
         db.add(broadcast)
         db.commit()
-
-        # Trigger push notifications
-        try:
-            pushed_count = trigger_push_broadcast(message, target_location=target_location)
-            logger.info(f"🚀 Push notification sent to {pushed_count} devices")
-        except Exception as e:
-            logger.error(f"⚠️ Push notification failed: {e}")
 
         logger.info(f"📢 Admin {username} created broadcast: {message[:50]}... (location: {target_location})")
         return True, None
@@ -244,7 +236,7 @@ def arduino_monitor():
     return render_template('arduino_monitor.html')
 
 @bp.route('/api/admin/arduino-status')
-@login_required
+@admin_required
 def arduino_status_api():
     """API endpoint returning Arduino device status merging DB and Redis (hot) timestamps"""
     db = SessionLocal()

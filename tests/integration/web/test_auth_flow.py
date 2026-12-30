@@ -326,6 +326,26 @@ class TestLoginRateLimit:
         assert codes[:10] == [302] * 10
         assert codes[10] == 429
 
+    def test_login_limit_is_per_visitor(self, client, flask_app):
+        """In production X-Forwarded-For is "<visitor>, <Cloudflare>"."""
+        from config import limiter
+
+        def attempt(forwarded_for):
+            return client.post("/login", data={"email": "x@example.com", "password": "bad-bad-bad"},
+                               headers={"X-Forwarded-For": forwarded_for}).status_code
+
+        limiter.enabled = True
+        limiter.reset()
+        try:
+            for i in range(10):
+                attempt(f"203.0.113.5, 104.22.160.{i}")
+            assert attempt("203.0.113.5, 104.22.160.99") == 429    # same visitor, other Cloudflare address
+            assert attempt("1.2.3.4, 203.0.113.5, 104.22.160.1") == 429    # forged first entry
+            assert attempt("203.0.113.6, 104.22.160.1") == 302    # other visitor, same Cloudflare address
+        finally:
+            limiter.enabled = False
+            limiter.reset()
+
 
 @pytest.mark.integration
 class TestMessages:

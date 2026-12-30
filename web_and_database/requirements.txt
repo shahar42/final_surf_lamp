@@ -16,7 +16,5 @@ pytz==2024.1
 astral==3.2
 cryptography>=42.0.0
 markdown
-pywebpush
-py-vapid
 pybind11>=2.7.0
 requests>=2.31.0

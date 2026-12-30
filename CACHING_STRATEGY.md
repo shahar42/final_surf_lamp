@@ -70,13 +70,6 @@
 
 **Performance**: Optimized for CDN, shared across all lamps at location
 
-### Settings `/api/arduino/<id>/settings`
-**Caching:**
-- ✅ CDN-ready (1h cache headers)
-- ❌ User preferences (always fresh)
-
-**Performance**: Separate from conditions to enable selective caching
-
 ---
 
 ## Cache Invalidation

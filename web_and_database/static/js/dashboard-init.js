@@ -35,9 +35,6 @@ function initDashboard(config) {
 
     // Arduino Management (Link New Lamp)
     ArduinoManagement.init();
-
-    // PWA Notifications
-    Notifications.init();
 }
 
 // Underlayer Control Panel Configuration

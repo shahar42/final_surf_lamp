@@ -44,11 +44,3 @@ class TestReportError:
     def test_report_error_requires_login(self, client):
         resp = client.post("/report-error", json={"error_description": "x"})
         assert resp.status_code == 302 and resp.headers["Location"].endswith("/login")
-
-    def test_error_reports_api_lists_newest_first(self, client, lamp, login):
-        login(lamp[1])
-        client.post("/report-error", json={"error_description": "first"})
-        client.post("/report-error", json={"error_description": "second"})
-        body = client.get("/api/error-reports").get_json()
-        assert [r["error_description"] for r in body["reports"]][:2] == ["second", "first"] or \
-               {r["error_description"] for r in body["reports"]} == {"first", "second"}

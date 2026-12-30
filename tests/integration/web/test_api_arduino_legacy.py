@@ -1,10 +1,8 @@
 """
 Integration tests for the older device endpoints still served for lamps
 that have not been reflashed: V1 and V2 JSON, the heartbeat callback,
-the fleet status overview, and server discovery.
+and server discovery.
 """
-
-from datetime import datetime, timezone
 
 import pytest
 from freezegun import freeze_time
@@ -96,34 +94,6 @@ class TestCallback:
         monkeypatch.setattr(redis_manager.random, "random", lambda: 1.0)  # sampling gate never passes
         resp = client.post("/api/arduino/callback", json={"arduino_id": 14}, headers=LAMP_UA)
         assert resp.status_code == 200
-
-
-@pytest.mark.integration
-class TestStatusOverview:
-    def test_status_overview_merges_redis_timestamps(self, client, lamp, fake_redis, db_session):
-        from data_base import Arduino
-        ard = db_session.query(Arduino).filter_by(arduino_id="14").one()
-        ard.last_poll_time = datetime(2026, 1, 1, 0, 0, 0)
-        db_session.commit()
-
-        newer = datetime(2026, 1, 15, 10, 0, tzinfo=timezone.utc)
-        fake_redis.hset("arduino:last_seen", "14", newer.timestamp())
-
-        body = client.get("/api/arduino/status").get_json()
-        assert body["arduino_count"] == 1
-        device = body["devices"][0]
-        assert device["arduino_id"] == "14"
-        assert device["last_poll_time"].startswith("2026-01-15T10:00:00")
-
-    def test_status_overview_keeps_db_time_when_redis_older(self, client, lamp, fake_redis, db_session):
-        from data_base import Arduino
-        ard = db_session.query(Arduino).filter_by(arduino_id="14").one()
-        ard.last_poll_time = datetime(2026, 1, 15, 12, 0, 0)
-        db_session.commit()
-        fake_redis.hset("arduino:last_seen", "14", datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
-
-        device = client.get("/api/arduino/status").get_json()["devices"][0]
-        assert device["last_poll_time"].startswith("2026-01-15T12:00:00")
 
 
 @pytest.mark.integration

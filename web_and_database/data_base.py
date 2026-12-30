@@ -192,18 +192,6 @@ class Location(Base):
         """True if there are fresh readings to show."""
         return self.is_fresh and bool(self.wave_height_m or self.wind_speed_mps)
 
-class NotificationSubscription(Base):
-    __tablename__ = 'notification_subscriptions'
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey('users.user_id'), nullable=False)
-    endpoint = Column(Text, unique=True, nullable=False)
-    p256dh = Column(String(255), nullable=False)
-    auth = Column(String(255), nullable=False)
-    created_at = Column(TIMESTAMP, server_default=func.now())
-
-    user = relationship("User", backref="subscriptions")
-
 class RedisHealth(Base):
     __tablename__ = 'redis_health'
     id = Column(Integer, primary_key=True, autoincrement=True)

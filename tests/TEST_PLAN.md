@@ -43,8 +43,6 @@ more precise name, the file is authoritative.
 | `utils/sorter.py` | Python fallback sort raised `TypeError` on a location with `wave_height_m = None`. Render's `build.sh` compiles the `.so`, so production normally takes the C path; the fallback runs wherever the build step is skipped (local dev, CI, a failed gcc step). | `test_sorter.py::test_none_height_is_treated_as_zero` |
 | `utils/location_cache.py` | Per-user thresholds and hours flags cached per beach (207f0dd). | `test_location_cache.py` |
 | `redis_manager.py` | `UnboundLocalError` in fallback; no socket timeouts (207f0dd). | `test_redis_manager.py` |
-| `blueprints/notifications.py` | `/notifications/send-test` pushed to every subscriber with **no authentication**. Now `@admin_required`. | `test_notifications.py::TestSendTestEndpoint` |
-| `blueprints/api_arduino.py` | `/api/arduino/status` compared an aware Redis timestamp with the naive DB column and returned 500 whenever Redis held a heartbeat. | `test_api_arduino_legacy.py::TestStatusOverview` |
 | `blueprints/api_arduino.py` | Callback with a non-JSON body returned 500 (Flask 415) instead of 400. `get_json(silent=True)`. | `test_api_arduino_legacy.py::test_callback_no_json_400` |
 | `blueprints/api_user.py` | Off-times accepted raw `"HH:MM"` strings into a `Time` column (worked on Postgres by coercion, would 500 on bad input). Parsed and validated, 400 on garbage. | `test_api_user.py::TestOffTimes` |
 | `tools/manufacturing/id_manager.py` | Every query hit a `lamps` table that has not existed since the schema refactor (`arduinos`). | `test_id_manager.py` |
@@ -55,7 +53,6 @@ more precise name, the file is authoritative.
 
 - `admin.get_device_status` uses 15/60 min cutoffs; `shared_config` says 1 h / 24 h. Two tellings of "online".
 - `helpers.get_coordinates_cached` silently falls back to Tel Aviv for unknown locations.
-- `/api/admin/arduino-status` is `login_required` only, not `admin_required`, despite the prefix.
 - When every wind source fails in a cycle, the processor writes `wind_speed_mps = 0` instead of keeping the previous reading (`test_wind_failure_zeroes_wind_fields_current_behaviour`).
 - CSRF is per-form (FlaskForm); JSON endpoints rely on the `SameSite=Lax` session cookie, no `CSRFProtect`.
 - `add_user_and_lamp` maps IntegrityErrors to messages by Postgres constraint names (`users_email_key`); on any other backend duplicates report the generic "Registration failed".
@@ -430,7 +427,6 @@ V1, V2, callback, status.
 | P1 | `test_callback_updates_heartbeat` | |
 | P1 | `test_callback_missing_id_400` | |
 | P1 | `test_callback_unknown_id_404` | |
-| P1 | `test_status_overview_merges_redis_timestamps` | |
 | P2 | `test_discovery_endpoint_returns_host` | |
 
 ### `tests/integration/web/test_auth_flow.py`
@@ -517,19 +513,6 @@ One test per endpoint for happy path, one for validation, one for auth.
 | P1 | `test_arduino_status_api_merges_redis` | |
 | P1 | `test_admin_stats_only_locations_with_arduinos` | regression for 33e45aa |
 | P2 | `test_broadcast_rate_limit` | |
-
-### `tests/integration/web/test_notifications.py`
-`webpush` mocked.
-
-| Pri | Test | Asserts |
-|---|---|---|
-| P1 | `test_subscribe_stores_subscription` | |
-| P1 | `test_subscribe_idempotent_same_endpoint` | |
-| P1 | `test_push_broadcast_filters_by_location` | |
-| P1 | `test_push_410_deletes_subscription` | |
-| P1 | `test_push_403_404_delete_too` | |
-| P1 | `test_push_other_error_keeps_subscription` | |
-| P2 | `test_vapid_public_key_endpoint` | |
 
 ### `tests/integration/web/test_reports.py`
 

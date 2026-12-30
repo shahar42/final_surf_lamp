@@ -18,5 +18,4 @@ Detailed plans live in their own file in this folder and are linked here.
 ## Nice to have
 
 - **DB fallback for the "last seen" time on v2/v3** — those endpoints only write it to Redis; if Redis is down, lamps keep working but show offline. `update_arduino_timestamp` in `blueprints/api_arduino.py` already has a throttled DB fallback that could be reused.
-- **Local VAPID key mismatch** — `web_and_database/vapid_private_key.pem` (local, gitignored) does not pair with the live `VAPID_PUBLIC_KEY` in `blueprints/notifications.py`, so local push-notification tests would be rejected. Production uses the `VAPID_PRIVATE_KEY` env var on Render.
 - **ESP32-C3 build** — FastLED fails to link on C3; pin an older FastLED if a C3 board is ever used.

@@ -6,7 +6,7 @@ author: shahar nitzan
 '''
 
 
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import configure_app
 from utils.helpers import convert_wind_direction
@@ -15,7 +15,7 @@ from flask import redirect, url_for
 from blueprints import (
     auth, dashboard, api_user,
     api_arduino, api_locations, reports, admin, landing,
-    notifications, api_health, api_beaches
+    api_health, api_beaches
 )
 
 def create_app():
@@ -25,8 +25,10 @@ def create_app():
     # Configure app
     configure_app(app)
 
-    # Fix for Render's reverse proxy
-    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+    # Requests pass Cloudflare, then Render's proxy. Each adds one address to
+    # X-Forwarded-For, so the visitor is second from the end. Rate limits count
+    # per visitor address; entries further left can be forged by the client.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=2, x_proto=1, x_host=1, x_prefix=1)
 
     # Register filters
     app.jinja_env.filters['wind_direction'] = convert_wind_direction
@@ -52,14 +54,8 @@ def create_app():
     app.register_blueprint(api_locations.bp)  # Public location conditions (CDN-cacheable)
     app.register_blueprint(reports.bp)
     app.register_blueprint(admin.bp)
-    app.register_blueprint(notifications.bp)
     app.register_blueprint(api_health.bp)
     app.register_blueprint(api_beaches.bp)  # Beach search API
-
-    # Service Worker for PWA
-    @app.route('/sw.js')
-    def service_worker():
-        return send_from_directory(app.static_folder, 'sw.js')
 
     # Root route redirects to dashboard (which auto-redirects to login if not logged in)
     @app.route('/')
