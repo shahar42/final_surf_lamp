@@ -23,7 +23,22 @@ body {
     font-size: 16px;
     line-height: 1.45;
     overflow-x: clip;
+    isolation: isolate; /* keeps the jellyfish above the body background */
     -webkit-tap-highlight-color: transparent;
+}
+
+/* Behind all content; drawn by js/features/jellyfish.js */
+#jellyfishCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+/* No empty margins here, so they pass behind text and sliders: keep them faint */
+@media (max-width: 859px) {
+    #jellyfishCanvas { opacity: 0.55; }
 }
 
 main {
