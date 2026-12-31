@@ -10,8 +10,9 @@
         <div class="item row">
             <b>Brightness</b>
             <span class="choice" id="brightnessChoice" role="group" aria-label="Brightness">
+                {# %g writes 1.0 as "1", like JavaScript, so lamp-settings.js finds the match #}
                 {% for level, value in brightness_levels.items() %}
-                <button type="button" data-value="{{ value }}">{{ level|capitalize }}</button>
+                <button type="button" data-value="{{ '%g'|format(value) }}">{{ level|capitalize }}</button>
                 {% endfor %}
             </span>
         </div>

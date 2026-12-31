@@ -154,6 +154,7 @@ header {
 
 /* ---------- Sheets ---------- */
 .sheet {
+    color-scheme: dark;
     color: var(--text-cream);
     background: var(--sheet);
     border: 0;
@@ -177,14 +178,13 @@ header {
     border-radius: 14px;
     background: var(--field);
     color: inherit;
-    color-scheme: dark;
     padding: 0 16px;
     font-size: 16px;
     margin: 10px 0;
 }
 .sheet option { background: var(--sheet); color: var(--text-cream); }
 
-#beachList { height: min(46vh, 380px); overflow-y: auto; padding-right: 12px; }
+#beachList { height: min(46vh, 380px); overflow-y: auto; scrollbar-width: thin; padding-right: 12px; }
 #beachList button {
     display: flex;
     justify-content: space-between;
