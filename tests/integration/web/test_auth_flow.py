@@ -208,6 +208,13 @@ class TestPasswordReset:
         assert sent == []
         assert db_session.query(PasswordResetToken).count() == 0
 
+    def test_forgot_password_ignores_capitals(self, client, make_location, make_user, sent):
+        make_location()
+        make_user(email="Dana@Example.com")
+        client.post("/forgot-password", data={"email": "dana@example.com"})
+        client.post("/forgot-password", data={"email": "DANA@example.com"})
+        assert [email for email, _ in sent] == ["Dana@Example.com"] * 2
+
     def test_forgot_password_known_email_creates_hashed_token(self, client, lamp, sent, db_session):
         import hashlib
         from data_base import PasswordResetToken

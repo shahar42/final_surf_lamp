@@ -27,6 +27,11 @@ logger = logging.getLogger(__name__)
 bp = Blueprint('auth', __name__)
 
 
+def _find_user_by_email(db, email):
+    """Emails are stored as typed at registration, so capitals are ignored here."""
+    return db.query(User).filter(func.lower(User.email) == email.lower()).first()
+
+
 def _validate_arduino_id_from_qr(arduino_id_param):
     """Extract and validate an Arduino ID from a legacy QR card's ?id= parameter.
 
@@ -136,7 +141,7 @@ def login():
 
         db = SessionLocal()
         try:
-            user = db.query(User).filter(func.lower(User.email) == email.lower()).first()
+            user = _find_user_by_email(db, email)
 
             if not user:
                 logger.warning(f"❌ Login failed - email not found: {email}")
@@ -168,13 +173,13 @@ def forgot_password():
     form = ForgotPasswordForm()
     
     if form.validate_on_submit():
-        email = form.email.data.lower()
+        email = form.email.data
         
         flash('If an account exists with that email, a reset link has been sent.', 'success')
         
         db = SessionLocal()
         try:
-            user = db.query(User).filter(User.email == email).first()
+            user = _find_user_by_email(db, email)
             if user:
                 token = secrets.token_urlsafe(48)
                 token_hash = hashlib.sha256(token.encode()).hexdigest()
