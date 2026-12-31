@@ -2,11 +2,11 @@
 {# The lamp preview. The canvas is drawn by js/led-visualization; .lamp crops it to the board. #}
 <div class="lamp">
     <canvas id="surfboardCanvas" width="350" height="550" role="img" aria-label="Preview of your lamp"></canvas>
-    <!-- Points where the wind is going -->
+    <!-- Points where the wind is going, in the wind strip's color -->
     <div class="lamp-arrow" aria-hidden="true">
-        <svg id="windArrow" viewBox="0 0 24 24" fill="none"
+        <svg id="windArrow" viewBox="0 0 100 100" fill="none"
              style="transform: rotate({{ (data.conditions.wind_direction_deg + 180) if data.conditions else 0 }}deg)">
-            <path d="M12 21V3M6 10Q9 3 12 3Q15 3 18 10" stroke="#5b4426" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M50 73V27M40 37L50 27L60 37" stroke="var(--wind-strip)" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
     </div>
 </div>
