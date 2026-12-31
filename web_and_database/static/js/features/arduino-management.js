@@ -69,7 +69,7 @@ const ArduinoManagement = {
         const location = set.locationInput.value;
 
         if (!macAddress) {
-            StatusMessages.show("Please enter the lamp's MAC address", 'error');
+            Toast.show("Please enter the lamp's MAC address", true);
             return;
         }
 
@@ -89,20 +89,20 @@ const ArduinoManagement = {
             });
 
             if (response.ok || response.success) {
-                StatusMessages.show('Lamp linked successfully!', 'success');
+                Toast.show('Lamp linked successfully!');
                 // Reload page to show new lamp
                 setTimeout(() => {
                     window.location.reload();
                 }, 1000);
             } else {
                 const msg = response.data ? response.data.message : (response.message || 'Error linking lamp');
-                StatusMessages.show(msg, 'error');
+                Toast.show(msg, true);
                 set.submitBtn.disabled = false;
                 set.submitBtn.textContent = originalText;
             }
         } catch (error) {
             console.error('Link lamp error:', error);
-            StatusMessages.show('Network error. Please try again.', 'error');
+            Toast.show('Network error. Please try again.', true);
             set.submitBtn.disabled = false;
             set.submitBtn.textContent = originalText;
         }

@@ -23,11 +23,13 @@ const DashboardConfig = {
 
     // API Endpoints
     API: {
+        BEACH_SEARCH: '/api/beaches/search',
         UPDATE_LOCATION: '/update-location',
         UPDATE_THRESHOLD: '/update-threshold',
         UPDATE_WIND_THRESHOLD: '/update-wind-threshold',
         UPDATE_BRIGHTNESS: '/update-brightness',
         UPDATE_UNIT_PREFERENCE: '/update-unit-preference',
+        UPDATE_LED_THEME: '/update-led-theme',
         UPDATE_OFF_TIMES: '/update-off-times',
         TOGGLE_QUIET_HOURS: '/toggle-quiet-hours',
         REPORT_ERROR: '/report-error',
@@ -99,26 +101,12 @@ const DashboardConfig = {
             RIGHT_OFFSET_X: 30,
             WIDTH: 6
         },
-        LAYOUT: {
-            LAMP_SCALE: 1.15,
-            ARROW_TOP_Y: 82,     // px
-            ARROW_SIZE: 63,      // px
-            LEGEND_MARGIN_TOP: 30, // px
-            LEGEND_SPREAD: 22    // px (padding left/right)
-        },
         STYLE: {
             GLOW_OPACITY: 0.65,      // 0.0 to 1.0
             GLOW_BLUR: 6,           // px
             INNER_SHINE_ALPHA: 0.4, // 0.0 to 1.0
             STRIP_OPACITY: 0.75,     // 0.0 to 1.0
             GROOVE_SHADOW_OPACITY: 0.75 // 0.0 to 1.0 (Darkness of the wood cut)
-        },
-        STRIP_LABELS: {
-            FONT_SIZE: 12,       // px
-            TOP_Y: 448,          // px from top
-            LEFT_LABEL_X: 140,   // px from left (P - Period)
-            CENTER_LABEL_X: 169, // px from left (W - Wind)
-            RIGHT_LABEL_X: 201   // px from left (H - Height)
         }
     }
 };

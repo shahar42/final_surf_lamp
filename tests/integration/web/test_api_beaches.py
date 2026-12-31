@@ -24,9 +24,13 @@ class TestBeachSearch:
         assert body["count"] == 3
         assert [b["name"] for b in body["beaches"]] == [b["english_name"] for b in get_all_beaches()[:3]]
 
+    def test_dashboard_can_list_every_beach(self, client):
+        body = client.get("/api/beaches/search?q=&limit=100").get_json()
+        assert body["count"] == len(get_all_beaches())
+
     def test_search_limit_capped(self, client):
         body = client.get("/api/beaches/search?q=Israel&limit=999").get_json()
-        assert body["count"] <= 27
+        assert body["count"] <= len(get_all_beaches())
 
     def test_search_no_match(self, client):
         body = client.get("/api/beaches/search?q=zzzz").get_json()

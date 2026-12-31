@@ -150,10 +150,10 @@ class TestLogin:
         """Two visits 300 days apart: the second is past the first cookie's 400 days."""
         with freeze_time("2026-01-15 10:00:00") as clock:
             client.post("/login", data={"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"})
-            assert "Set-Cookie" not in client.get("/themes").headers  # already renewed today
+            assert "Set-Cookie" not in client.get("/dashboard").headers  # already renewed today
             for _ in range(2):
                 clock.tick(timedelta(days=300))
-                resp = client.get("/themes")
+                resp = client.get("/dashboard")
                 assert resp.status_code == 200
                 assert "Expires=" in resp.headers["Set-Cookie"]
 
@@ -161,7 +161,7 @@ class TestLogin:
         with freeze_time("2026-01-15 10:00:00") as clock:
             client.post("/login", data={"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"})
             clock.tick(timedelta(days=401))
-            assert client.get("/themes").headers["Location"].endswith("/login")
+            assert client.get("/dashboard").headers["Location"].endswith("/login")
 
     def test_public_endpoint_never_carries_the_login_cookie(self, client, lamp):
         with freeze_time("2026-01-15 10:00:00") as clock:
@@ -254,16 +254,16 @@ class TestPasswordReset:
         creds = {"email": lamp[1].email, "password": PASSWORD, "remember_me": "y"}
         other_device = flask_app.test_client()
         other_device.post("/login", data=creds)
-        assert other_device.get("/themes").status_code == 200
+        assert other_device.get("/dashboard").status_code == 200
 
         client.post("/forgot-password", data={"email": lamp[1].email})
         new_password = "brand-new-password-1"
         client.post(f"/reset-password/{sent[0][1]}", data={"new_password": new_password, "confirm_password": new_password})
 
-        assert other_device.get("/themes").headers["Location"].endswith("/login")
+        assert other_device.get("/dashboard").headers["Location"].endswith("/login")
         assert other_device.get("/login").status_code == 200  # login form, no redirect loop
         client.post("/login", data={**creds, "password": new_password})
-        assert client.get("/themes").status_code == 200
+        assert client.get("/dashboard").status_code == 200
 
     def test_reset_from_logged_in_browser_keeps_success_message(self, client, lamp, sent, login):
         login(lamp[1])
@@ -278,7 +278,7 @@ class TestPasswordReset:
         login(lamp[1])
         with client.session_transaction() as s:
             del s["password_fingerprint"]
-        assert client.get("/themes").status_code == 200
+        assert client.get("/dashboard").status_code == 200
         with client.session_transaction() as s:
             assert s["password_fingerprint"]
 

@@ -142,24 +142,8 @@ def dashboard_view(view_type):
 @bp.route("/themes")
 @login_required
 def themes_page():
-    """
-    Displays the LED theme configuration page.
-    """
-    user_email = session.get('user_email')
-    user, arduinos, location = get_user_lamp_data(user_email)
-
-    if not user:
-        flash('Error loading your data. Please contact support.', 'error')
-        return redirect(url_for('auth.login'))
-
-    user_data = {
-        'user': {
-            'username': user.username,
-            'theme': user.theme or 'classic_surf'
-        }
-    }
-
-    return render_template('themes.html', data=user_data)
+    """The themes now live on the dashboard. Kept for old links and bookmarks."""
+    return redirect(url_for('dashboard.dashboard'))
 
 @bp.route("/wifi-setup-guide")
 @login_required

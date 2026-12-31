@@ -1,0 +1,82 @@
+{# templates/partials/more_sheet.html - settings behind "Brightness, night hours and more" #}
+{# Controls get their state from js/features/lamp-settings.js #}
+<dialog id="moreSheet" class="sheet" aria-labelledby="moreSheetTitle">
+    <div class="sheet-body">
+        <div class="sheet-top">
+            <h2 id="moreSheetTitle" tabindex="-1">More</h2>
+            <button type="button" class="sheet-close" data-close>Done</button>
+        </div>
+
+        <div class="item row">
+            <b>Brightness</b>
+            <span class="choice" id="brightnessChoice" role="group" aria-label="Brightness">
+                {% for level, value in brightness_levels.items() %}
+                <button type="button" data-value="{{ value }}">{{ level|capitalize }}</button>
+                {% endfor %}
+            </span>
+        </div>
+
+        <div class="item row">
+            <span><b>Quiet hours</b><br><span class="dim">Only the top light, dimmed</span></span>
+            <button type="button" class="switch" id="quietHoursSwitch" role="switch" aria-label="Quiet hours"></button>
+        </div>
+
+        {% if off_hours_feature_enabled %}
+        <div class="item">
+            <div class="row">
+                <span><b>Sleep</b><br><span class="dim">Lamp completely off at night</span></span>
+                <button type="button" class="switch" id="sleepSwitch" role="switch" aria-label="Sleep"></button>
+            </div>
+            <div class="times" id="sleepTimes">
+                <label>Off at<input type="time" id="sleepStart" required></label>
+                <label>Back on at<input type="time" id="sleepEnd" required></label>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="item row">
+            <b>Wave height in</b>
+            <span class="choice" id="unitChoice" role="group" aria-label="Wave height units">
+                <button type="button" data-value="meters">Meters</button>
+                <button type="button" data-value="feet">Feet</button>
+            </span>
+        </div>
+
+        {# Hidden until multi-lamp linking ships (LINKED_LAMPS_FEATURE_ENABLED) #}
+        {% if linked_lamps_feature_enabled %}
+        <div class="item">
+            <div class="row"><b>Linked Lamps</b><button type="button" class="sheet-close" id="showAddArduinoBtn">Link new</button></div>
+            <!-- Link a lamp by the MAC address shown on its WiFi setup page -->
+            <div id="addArduinoForm" class="hidden">
+                <input type="text" id="newArduinoId" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                       aria-label="Lamp MAC address" placeholder="Lamp MAC, e.g. A4:CF:12:34:56:78">
+                <p class="dim">Copy it from the lamp's WiFi setup page.</p>
+                <select id="newArduinoLocation" aria-label="Lamp beach">
+                    {% for loc in locations %}
+                    <option value="{{ loc }}" {% if loc == data.user.location %}selected{% endif %}>{{ loc }}</option>
+                    {% endfor %}
+                </select>
+                <div class="row">
+                    <button type="button" class="sheet-close" id="cancelAddArduino">Cancel</button>
+                    <button type="button" class="sheet-close" id="submitAddArduino">Link Lamp</button>
+                </div>
+            </div>
+            {% for arduino in data.arduinos %}
+            <div class="row"><span>{{ arduino.display_id }}</span><span class="dim">{{ arduino.location }}</span></div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <a class="item row" href="{{ url_for('dashboard.wifi_setup_guide') }}"><b>WiFi setup guide</b></a>
+        <button type="button" class="item row" id="reportErrorBtn" data-close><b>Report a problem</b></button>
+
+        {% if data.user.is_admin %}
+        <a class="item row" href="{{ url_for('admin.arduino_monitor') }}"><b>Admin: lamp monitor</b></a>
+        <a class="item row" href="{{ url_for('admin.admin_stats') }}"><b>Admin: live stats</b></a>
+        <a class="item row" href="{{ url_for('admin.admin_broadcast') }}"><b>Admin: broadcast</b></a>
+        <button type="button" class="item row" id="errorCodesBtn" data-close onclick="ModalManager.open('errorCodesDrawer')"><b>Admin: LED error codes</b></button>
+        {% endif %}
+
+        <a class="item row" href="{{ url_for('auth.logout') }}"><b>Log out</b></a>
+    </div>
+</dialog>

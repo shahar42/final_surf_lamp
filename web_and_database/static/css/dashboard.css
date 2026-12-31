@@ -1,530 +1,262 @@
 /**
- * Dashboard Styles
- * Refactored from inline styles in dashboard.html
+ * Dashboard: one screen that works as the lamp's remote control.
+ * Colors come from base.css.
  */
 
-/* ===================================
-   APP-LIKE BEHAVIOR (Global)
-   ================================== */
-body {
-    user-select: none; /* Prevent text selection */
-    -webkit-user-select: none;
-    cursor: default; /* Force default arrow */
+:root {
+    --dim: #a9bfbd;
+    --line: rgba(255, 255, 255, 0.14);
+    --field: rgba(255, 255, 255, 0.08);
+    --sheet: #06323d;
+    --link: #4fdbe3;
 }
 
-/* Re-enable for inputs */
-input, textarea, select {
-    user-select: text;
-    -webkit-user-select: text;
-    cursor: auto;
-}
-
-/* Ensure interactive elements show pointer */
-button, .btn, a, label {
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Tactile feedback for all buttons and interactive elements */
-button:active, .btn:active, a:active {
-    transform: scale(0.96);
-}
-
-/* Standardized border radius for a modern look */
-select, input, button, .btn, .card {
-    border-radius: 1rem !important; /* 16px - rounded-xl */
-}
-
-/* Keyboard navigation - focus-visible styles */
-button:focus-visible,
-a:focus-visible,
-select:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid #00c6ff;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 3px rgba(0, 198, 255, 0.3);
-}
-
-/* ===================================
-   UTILITY CLASSES
-   ================================== */
-
-.flash-message {
-    position: fixed;
-    top: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 50;
-}
-
-.logout-btn {
-    background-color: transparent;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-.logout-btn:hover {
-    background-color: rgba(184, 48, 58, 0.2);
-    transform: translateY(-1px);
-}
-
-
-/* ===================================
-   STATUS INDICATORS
-   ================================== */
-
-.status-online {
-    color: var(--status-online);
-}
-
-.status-offline {
-    color: var(--status-offline);
-}
-
-.wave-icon {
-    color: var(--wave-icon);
-}
-
-.wind-icon {
-    color: var(--wind-icon);
-}
-
-.png-icon {
-    mix-blend-mode: screen;
-    object-fit: contain;
-    filter: brightness(0) invert(1);
-}
-
-.lamp-indicator {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    background-color: #00c6ff; /* Bright blue */
-    border-radius: 50%;
-    margin-left: 8px;
-    animation: softPulse 4s ease-in-out infinite;
-    vertical-align: middle;
-}
-
-
-/* ===================================
-   FORM CONTROLS
-   ================================== */
-
-/* Custom Select Dropdown Arrow */
-select {
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-    background-position: right 0.5rem center;
-    background-repeat: no-repeat;
-    background-size: 1.5em 1.5em;
-    padding-right: 2.5rem;
-}
-
-/* Remove default focus outline for custom styles */
-*:focus {
-    outline: none;
-}
-
-
-/* ===================================
-   ANIMATIONS
-   ================================== */
-
-@keyframes softPulse {
-    0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(0, 198, 255, 0.7); }
-    50% { transform: scale(1.1); opacity: 0.8; box-shadow: 0 0 10px 5px rgba(0, 198, 255, 0); }
-    100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(0, 198, 255, 0); }
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Staggered entrance animations for dashboard cards */
-.card-enter {
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeInUp 0.6s ease-out forwards;
-}
-
-.card-enter-1 { animation-delay: 0s; }
-.card-enter-2 { animation-delay: 0.1s; }
-.card-enter-3 { animation-delay: 0.2s; }
-.card-enter-4 { animation-delay: 0.3s; }
-.card-enter-5 { animation-delay: 0.4s; }
-
-/* ===================================
-   LED VISUALIZATION
-   ================================== */
-
-#led-strip-container {
-    perspective: 1000px;
-    transform-style: preserve-3d;
-}
-
-.led-strip-glass {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-        0 4px 6px -1px rgba(0, 0, 0, 0.1),
-        0 2px 4px -1px rgba(0, 0, 0, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    transform: translateZ(0);
-    transition: all 0.3s ease;
-}
-
-.led-strip-glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.1) 0%,
-        rgba(255, 255, 255, 0.05) 20%,
-        rgba(255, 255, 255, 0) 100%
-    );
-    pointer-events: none;
-}
-
-/* Individual LED glow effects */
-.led-pixel {
-    position: relative;
-    transition: all 0.3s ease;
-}
-
-.led-pixel::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    background: inherit;
-    filter: blur(8px);
-    opacity: 0.6;
-    z-index: -1;
-}
-
-/* ===================================
-   MOBILE BOTTOM NAVIGATION
-   ================================== */
-
-.mobile-nav-glass {
-    background: rgba(2, 31, 43, 0.95); /* Deep ocean color */
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
-}
-
-.mobile-tab {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex-shrink: 0;
-    min-width: fit-content;
-    overflow: visible;
-    padding: 6px 8px;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.5);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.mobile-tab.active {
-    color: #fff;
-}
-
-.mobile-tab::before {
-    content: '';
-    position: absolute;
-    top: -12px; /* Position at very top of nav bar */
-    left: 50%;
-    transform: translateX(-50%) scaleX(0);
-    width: 40px;
-    height: 3px;
-    background: #00c6ff;
-    border-radius: 0 0 4px 4px;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 8px rgba(0, 198, 255, 0.6);
-}
-
-.mobile-tab.active::before {
-    transform: translateX(-50%) scaleX(1);
-}
-
-.nav-icon {
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy spring */
-}
-
-.mobile-tab.active .nav-icon {
-    transform: translateY(-4px);
-    color: #00c6ff;
-    filter: drop-shadow(0 0 8px rgba(0, 198, 255, 0.5));
-}
-
-.nav-label {
-    line-height: 1.2;
-    opacity: 0.8;
-    transition: opacity 0.3s ease;
-}
-
-.mobile-tab.active .nav-label {
-    opacity: 1;
-}
-
-/* Ripple effect for touch feedback */
-.ripple {
-    position: absolute;
-    border-radius: 50%;
-    transform: scale(0);
-    animation: ripple 0.6s linear;
-    background-color: rgba(255, 255, 255, 0.2);
-    pointer-events: none;
-}
-
-@keyframes ripple {
-    to {
-        transform: scale(4);
-        opacity: 0;
-    }
-}
-
-
-/* Cross-fade when the dashboard reopens after a beach change */
+/* Cross-fade when the dashboard reopens (reopenDashboard in js/save-setting.js) */
 @media (prefers-reduced-motion: no-preference) {
     @view-transition {
         navigation: auto;
     }
 }
 
-
-/* ===================================
-   VIEW TRANSITIONS (Mobile)
-   Native, hardware-accelerated state transitions
-   ================================== */
-
-@media (max-width: 1023px) {
-    /* The body background is gradient images only; give the canvas a solid
-       ocean color so the cross-fade between tabs never reveals white */
-    html {
-        background-color: var(--gradient-start);
-    }
-
-    /* Isolate the bottom nav so it doesn't slide with the content */
-    #mobileBottomNav {
-        view-transition-name: bottom-nav;
-    }
-
-    /* Standardize animation timing */
-    ::view-transition-group(root) {
-        animation-duration: 0.3s;
-        animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    /* Forward (Next) Animations */
-    :root[data-transition="next"]::view-transition-old(root) {
-        animation-name: slideOutLeft;
-    }
-    :root[data-transition="next"]::view-transition-new(root) {
-        animation-name: slideInRight;
-        mix-blend-mode: normal; /* Fix for dark mode artifacts */
-    }
-
-    /* Backward (Prev) Animations */
-    :root[data-transition="prev"]::view-transition-old(root) {
-        animation-name: slideOutRight;
-    }
-    :root[data-transition="prev"]::view-transition-new(root) {
-        animation-name: slideInLeft;
-        mix-blend-mode: normal;
-    }
+body {
+    color: var(--text-cream);
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
 }
 
-/* Keyframes - optimized for GPU */
-@keyframes slideOutLeft {
-    to { transform: translateX(-25%); opacity: 0; }
-}
-@keyframes slideInRight {
-    from { transform: translateX(100%); opacity: 0; }
-}
-@keyframes slideOutRight {
-    to { transform: translateX(25%); opacity: 0; }
-}
-@keyframes slideInLeft {
-    from { transform: translateX(-100%); opacity: 0; }
+main {
+    max-width: 480px;
+    margin: auto;
+    padding: 4px 20px 8px;
 }
 
-/* ===================================
-   DASHBOARD SECTIONS (Single DOM approach)
-   =================================== */
+h1 { font-size: 32px; line-height: 1.08; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 16px; font-weight: 600; }
+b { font-weight: 500; }
+button { text-align: start; }
+.dim, .credit { color: var(--dim); font-size: 14px; }
+.credit { font-size: 13px; padding-top: 8px; }
 
-/* Jellyfish background canvas: hidden unless the mobile rule below shows it */
-#jellyfishCanvas {
-    display: none;
+:focus-visible {
+    outline: 2px solid var(--wave-icon);
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+[tabindex="-1"]:focus-visible { outline: none; }
+
+section { border-top: 1px solid var(--line); padding: 14px 0; }
+
+section.more { padding: 4px 0; }
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+}
+.chevron { flex: none; width: 10px; height: 16px; }
+
+/* ---------- Lamp and conditions ---------- */
+header {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+    padding: 8px 0 16px;
+}
+#conditions { font-size: 18px; font-weight: 500; margin: 10px 0 4px; }
+
+/* The board fills x 107.6-237.6, y 52.6-497.6 of the 350x550 canvas; show only that */
+.lamp { position: relative; width: 100%; aspect-ratio: 130 / 445; }
+.lamp canvas {
+    position: absolute;
+    left: -82.8%;
+    top: -11.8%;
+    width: 269.2%;
+    max-width: none;
+    pointer-events: none;
+}
+.lamp-arrow { position: absolute; left: 51.8%; top: 12.2%; width: 48.5%; transform: translate(-50%, -50%); }
+#windArrow { width: 100%; transition: transform 0.9s; }
+
+/* ---------- Beach, alert ranges, colors ---------- */
+#beachButton {
+    background: var(--field);
+    border-radius: 14px;
+    padding: 0 16px;
+    min-height: 50px;
+    margin-top: 8px;
+    font-weight: 500;
 }
 
-/* Desktop: all sections visible */
-.dashboard-section {
-    display: block;
+.range-label { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.range-label:first-child { margin-top: 0; }
+.range-label span:last-child { font-weight: 600; }
+#themeName { font-weight: 500; }
+
+.range { padding: 16px 14px; }
+.noUi-target { height: 5px; border: 0; border-radius: 9px; background: rgba(255, 255, 255, 0.17); box-shadow: none; }
+.noUi-connect { background: var(--wave-icon); }
+.noUi-horizontal .noUi-handle {
+    width: 28px;
+    height: 28px;
+    right: -14px;
+    top: -12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text-cream);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    cursor: grab;
 }
+.noUi-handle::before { display: none; }
+/* Larger touch area than the visible dot */
+.noUi-handle::after { inset: -8px; width: auto; height: auto; background: none; }
 
-/* Mobile: sections hidden by default, shown when active */
-@media (max-width: 1023px) {
-    .dashboard-section {
-        display: none;
+#themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 10px; margin-top: 12px; }
+#themes button {
+    height: 54px;
+    border-radius: 14px;
+    background: var(--field);
+    border: 2px solid transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+}
+#themes button[aria-pressed="true"] { border-color: var(--text-cream); background: rgba(255, 255, 255, 0.15); }
+#themes i { width: 6px; height: 32px; border-radius: 9px; }
+
+/* ---------- Sheets ---------- */
+.sheet {
+    color: var(--text-cream);
+    background: var(--sheet);
+    border: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 480px;
+    max-height: 86%;
+    margin: auto auto 0;
+    border-radius: 22px 22px 0 0;
+}
+.sheet::backdrop { background: rgba(0, 0, 0, 0.66); }
+.sheet-body { padding: 18px 20px calc(26px + env(safe-area-inset-bottom)); }
+.sheet-top { display: flex; justify-content: space-between; align-items: center; }
+.sheet-top h2 { font-size: 20px; }
+.sheet-close { min-height: 44px; padding: 0 4px; font-weight: 600; color: var(--link); }
+
+.sheet input, .sheet select {
+    width: 100%;
+    height: 50px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--field);
+    color: inherit;
+    color-scheme: dark;
+    padding: 0 16px;
+    font-size: 16px;
+    margin: 10px 0;
+}
+.sheet option { background: var(--sheet); color: var(--text-cream); }
+
+#beachList { height: min(46vh, 380px); overflow-y: auto; padding-right: 12px; }
+#beachList button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    border-bottom: 1px solid var(--line);
+}
+#beachList button[aria-current="true"] { font-weight: 600; color: var(--link); }
+#beachList p { padding: 16px 0; }
+
+.item { border-top: 1px solid var(--line); padding: 12px 0; }
+.sheet-top + .item { border-top: 0; }
+
+.choice { display: flex; background: var(--field); border-radius: 12px; padding: 3px; }
+.choice button { min-height: 40px; padding: 0 13px; border-radius: 10px; font-size: 15px; }
+.choice button[aria-pressed="true"] { background: var(--text-cream); color: var(--gradient-start); font-weight: 600; }
+
+.switch {
+    flex: none;
+    position: relative;
+    width: 54px;
+    height: 32px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.19);
+    transition: background 0.2s;
+}
+.switch::before { content: ''; position: absolute; inset: -6px; }
+.switch::after {
+    content: '';
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: 26px;
+    border-radius: 50%;
+    background: var(--text-cream);
+    transition: transform 0.2s;
+}
+.switch[aria-checked="true"] { background: #0899a3; }
+.switch[aria-checked="true"]::after { transform: translateX(22px); }
+
+.times { display: flex; gap: 12px; margin-top: 10px; }
+.times label { flex: 1; min-width: 0; font-size: 14px; color: var(--dim); }
+.times input { margin: 4px 0 0; padding: 0 12px; color: var(--text-cream); }
+.times[hidden] { display: none; }
+
+/* ---------- Messages ---------- */
+#toast {
+    position: fixed;
+    inset: auto auto calc(20px + env(safe-area-inset-bottom)) 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    border: 0;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: var(--text-cream);
+    color: var(--gradient-start);
+    font-size: 15px;
+    font-weight: 500;
+    z-index: 60;
+}
+#toast:empty { display: none; }
+#toast.error { background: #ffd9d4; color: #6b1712; }
+
+.flash-message { position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 50; }
+
+body > .legal-footer { padding-bottom: 24px; }
+
+/* ---------- Computer: lamp on the left, controls on the right ---------- */
+@media (min-width: 860px) {
+    main {
+        max-width: 960px;
+        min-height: calc(100vh - 110px);
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        column-gap: 72px;
+        align-content: center;
+        padding-block: 24px 0;
     }
-
-    .dashboard-section.tab-active {
-        display: block;
-    }
-
-    /* Lamp tab - full height with scrollable content */
-    .dashboard-section[data-tab="lamp"].tab-active {
-        min-height: calc(100vh - 140px);
-        padding-top: 2rem;
-        padding-bottom: 7rem; /* Space for bottom nav */
-        overflow-y: auto;
-    }
-
-    .dashboard-section[data-tab="lamp"] .mobile-tab-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1.5rem;
-    }
-
-    /* Other tabs need top padding for header clearance */
-    .dashboard-section[data-tab="location"].tab-active,
-    .dashboard-section[data-tab="light"].tab-active,
-    .dashboard-section[data-tab="more"].tab-active {
-        padding-top: 4rem;
-        padding-left: 1.25rem;
-        padding-right: 1.25rem;
-        padding-bottom: 7rem; /* Space for bottom nav */
-    }
-
-    /* Directional slide animations - GPU accelerated */
-    .dashboard-section.tab-slide-left {
-        animation: tabSlideLeft 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
-
-    .dashboard-section.tab-slide-right {
-        animation: tabSlideRight 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
-
-    /* ===================================
-       OPTION 1: CLEAN SLATE (No Cards on Mobile)
-       ================================== */
-    /* Remove card styling inside dashboard sections on mobile */
-    .dashboard-section .card {
-        background-color: transparent !important;
-        backdrop-filter: none !important;
-        border: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important; /* Let content breathe full width */
-        overflow: visible !important;
-    }
-
-    /* Add separators to compensate for lack of card grouping */
-    /* We target the direct children of the content div usually */
-    .dashboard-section .card > div {
-        padding: 0 !important; /* Remove inner padding */
-    }
-
-    /* Add spacing between elements since the card padding is gone */
-    .dashboard-section .space-y-3 > :not([hidden]) ~ :not([hidden]) {
-        margin-top: 1.5rem; /* Increase vertical spacing for better touch targets */
-    }
-
-    /* Make dividers more subtle but visible */
-    .border-white\/20 {
-        border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    /* ===================================
-       LEGAL FOOTER (Mobile)
-       The fixed bottom nav is translucent, so a footer sitting under it
-       bleeds through on every tab. Show it only on the More tab, and pad
-       it clear of the nav + iPhone home indicator. Scoped to pages with
-       the bottom nav (login.html also loads this stylesheet).
-       ================================== */
-    body:has(#mobileBottomNav):not(:has(.dashboard-section[data-tab="more"].tab-active)) > .legal-footer {
-        display: none;
-    }
-
-    body:has(#mobileBottomNav) > .legal-footer {
-        padding-bottom: calc(6rem + env(safe-area-inset-bottom));
-    }
-
-    /* The footer now provides the nav clearance on the More tab */
-    .dashboard-section[data-tab="more"].tab-active {
-        padding-bottom: 1rem;
-    }
-
-    /* ===================================
-       LIGHT TAB CONSISTENCY (Mobile)
-       ================================== */
-    /* Quiet Hours title matches the other uppercase section headers */
-    .quiet-hours-label {
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--text-cream) !important;
-    }
-
-    /* Status indicators (Quiet Hours, Sleep Mode) share one pill shape.
-       Colors stay owned by the template/JS state classes. */
-    .status-pill {
-        display: inline-block;
-        min-width: 7.5rem;
-        padding: 0.5rem 1rem !important;
-        border-radius: 0.75rem !important;
+    header {
+        grid-template-columns: minmax(0, 1fr);
+        grid-row: 1 / 6;
+        justify-items: center;
         text-align: center;
-        margin-left: 0 !important;
+        gap: 18px;
     }
+    .lamp { width: 160px; }
+    section, .credit { grid-column: 2; }
+    header + section { border-top: 0; }
+    .sheet { margin: auto; border-radius: 22px; }
+}
 
-    #sleepModeStatus.text-white\/30 {
-        color: rgba(255, 255, 255, 0.5);
-        border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* ===================================
-       LINKED LAMPS (Mobile)
-       ================================== */
-    .lamp-id {
-        color: rgba(255, 255, 255, 0.6) !important;
-    }
-
-    .lamp-id::before {
-        content: "ID ";
-        opacity: 0.6;
-    }
-
-    /* ===================================
-       JELLYFISH BACKGROUND (Mobile, Lamp tab only)
-       Drawn by js/features/jellyfish.js. z-index -1 puts it behind all
-       content; isolating body keeps it above body's own gradient.
-       ================================== */
-    body:has(.dashboard-section[data-tab="lamp"].tab-active) {
-        isolation: isolate;
-    }
-
-    body:has(.dashboard-section[data-tab="lamp"].tab-active) #jellyfishCanvas {
-        display: block;
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-        pointer-events: none;
-    }
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition: none !important; }
 }

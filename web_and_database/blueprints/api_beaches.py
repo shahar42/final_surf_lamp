@@ -20,13 +20,13 @@ def search_beaches_endpoint():
     
     Query params:
         q: Search query (min 1 char)
-        limit: Max results (default 10, max 27)
+        limit: Max results (default 10)
     
     Returns:
         List of matching beaches with name and coordinates
     """
     query = request.args.get('q', '').strip()
-    limit = min(int(request.args.get('limit', 10)), 27)
+    limit = min(int(request.args.get('limit', 10)), len(get_all_beaches()))
     
     if not query:
         # Return popular beaches when no query

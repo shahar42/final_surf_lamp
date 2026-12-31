@@ -1,0 +1,68 @@
+/**
+ * Login page: app-like controls and the button ripple (js/ripple-effect.js)
+ */
+
+/* ===================================
+   APP-LIKE BEHAVIOR (Global)
+   ================================== */
+body {
+    user-select: none; /* Prevent text selection */
+    -webkit-user-select: none;
+    cursor: default; /* Force default arrow */
+}
+
+/* Re-enable for inputs */
+input, textarea, select {
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: auto;
+}
+
+/* Ensure interactive elements show pointer */
+button, .btn, a, label {
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Tactile feedback for all buttons and interactive elements */
+button:active, .btn:active, a:active {
+    transform: scale(0.96);
+}
+
+/* Standardized border radius for a modern look */
+select, input, button, .btn, .card {
+    border-radius: 1rem !important; /* 16px - rounded-xl */
+}
+
+/* Keyboard navigation - focus-visible styles */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #00c6ff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(0, 198, 255, 0.3);
+}
+
+/* Remove default focus outline for custom styles */
+*:focus {
+    outline: none;
+}
+
+/* Ripple effect for touch feedback */
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: ripple 0.6s linear;
+    background-color: rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}

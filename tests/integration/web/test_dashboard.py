@@ -1,6 +1,8 @@
 """Integration tests for the dashboard blueprint."""
 
-from datetime import datetime, timedelta, timezone
+import json
+import re
+from datetime import datetime, time, timedelta, timezone
 
 import pytest
 
@@ -104,6 +106,47 @@ class TestDashboardPage:
         assert b"Linked Lamps" not in resp.data
         assert b'id="showAddArduinoBtn"' not in resp.data
 
+    def test_dashboard_passes_the_saved_settings_to_the_page(self, client, make_location, make_user, make_arduino, login, monkeypatch):
+        monkeypatch.setenv("OFF_HOURS_FEATURE_ENABLED", "true")
+        loc = make_location()
+        user = make_user(location=loc.location, theme="ocean_sunset", preferred_output="feet",
+                         wave_threshold_m=0.5, wave_threshold_max_m=2.5,
+                         off_times_enabled=True, off_time_start=time(23, 0), off_time_end=time(7, 0))
+        make_arduino(14, user, loc.location)
+        login(user)
+        page = client.get("/dashboard").get_data(as_text=True)
+        config = json.loads(re.search(r"initDashboard\((.*?)\);", page, re.S).group(1))
+        assert config["theme"] == "ocean_sunset"
+        assert config["inFeet"] is True
+        assert config["waveRangeM"] == [0.5, 2.5]
+        assert config["sleep"] == {"enabled": True, "start": "23:00", "end": "07:00"}
+        assert config["conditions"]["waveM"] == 1.2
+        assert "3.9 ft, 8 s, 10 kts" in page
+        assert 'id="sleepSwitch"' in page
+
+    def test_dashboard_without_fresh_data(self, client, make_location, make_user, make_arduino, login):
+        old = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=30)
+        loc = make_location(last_updated=old)
+        user = make_user(location=loc.location)
+        make_arduino(14, user, loc.location)
+        login(user)
+        page = client.get("/dashboard").get_data(as_text=True)
+        assert "No current data" in page
+        assert '"conditions": null' in page
+
+    def test_admin_tools_are_only_for_admins(self, client, make_location, make_user, login):
+        make_location()
+        login(make_user(username="plain"))
+        assert b"Admin:" not in client.get("/dashboard").data
+        client.get("/logout")
+        login(make_user(username="boss", is_admin=True))
+        assert b"Admin: lamp monitor" in client.get("/dashboard").data
+
+    def test_old_themes_page_leads_to_the_dashboard(self, client, lamp, login):
+        login(lamp[1])
+        resp = client.get("/themes")
+        assert resp.status_code == 302 and resp.headers["Location"].endswith("/dashboard")
+
     def test_dashboard_data_shows_fresh_conditions(self, lamp, flask_app):
         from blueprints.dashboard import _build_dashboard_data
         with flask_app.app_context():
@@ -137,7 +180,7 @@ class TestDashboardPage:
         # The stored form still reaches the page's JS config, which calls the
         # device API with it - and it must be QUOTED, or a MAC would parse as
         # an undefined JS identifier and break the LED visualization.
-        assert b'arduinoId: "a4cf12345678"' in resp.data
+        assert b'"arduinoId": "a4cf12345678"' in resp.data
 
     def test_dashboard_data_unknown_user(self, flask_app):
         from blueprints.dashboard import _build_dashboard_data

@@ -1,0 +1,11 @@
+{# templates/partials/beach_sheet.html - filled by js/features/location-update.js #}
+<dialog id="beachSheet" class="sheet" aria-labelledby="beachSheetTitle">
+    <div class="sheet-body">
+        <div class="sheet-top">
+            <h2 id="beachSheetTitle" tabindex="-1">My beach</h2>
+            <button type="button" class="sheet-close" data-close>Close</button>
+        </div>
+        <input type="search" id="beachSearch" placeholder="Search beaches" aria-label="Search beaches" autocomplete="off">
+        <div id="beachList"></div>
+    </div>
+</dialog>

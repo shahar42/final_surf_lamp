@@ -1,3 +1,4 @@
+{% from 'macros/chevron.html' import chevron %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -58,26 +59,17 @@
     <meta name="theme-color" content="#022b36">
     <meta name="msapplication-TileColor" content="#022b36">
     <script defer src="{{ url_for('static', filename='js/theme-color-sync.js') }}"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Global ocean color system -->
     <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
-    <!-- Dashboard specific styles -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     <!-- noUiSlider for range sliders -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/range-slider.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/location-search.css') }}">
+    <!-- Dashboard specific styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 </head>
 
-<body class="min-h-screen p-4">
-
-    <!-- Top-Left Logout -->
-    <div class="fixed top-4 left-4 z-50">
-        <a href="{{ url_for('auth.logout') }}"
-            class="bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 text-white/60 hover:text-white hover:bg-white/20 text-xs font-bold uppercase tracking-widest transition-all shadow-xl border border-white/10 active:scale-95">
-            Logout
-        </a>
-    </div>
+{% set in_feet = data.user.preferred_output == 'feet' %}
+<body>
 
     <!-- Flash Messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -94,117 +86,114 @@
     {% endif %}
     {% endwith %}
 
-    <!-- Jellyfish background (mobile Lamp tab only, shown by dashboard.css) -->
-    <canvas id="jellyfishCanvas" aria-hidden="true"></canvas>
-
-    <!-- LED Underlayer Control Panel (Development Tool) -->
-    {% include 'partials/underlayer_control_panel.html' %}
-
-    <!-- ============================================
-         SINGLE DOM - CSS handles layout per viewport
-         Mobile: JS toggles visibility by data-tab
-         Desktop: CSS Grid shows everything
-         ============================================ -->
-
-    <!-- Section: Lamp Visualization (+ Surf Conditions on mobile) -->
-    <div class="dashboard-section" data-tab="lamp">
-        <div class="mobile-tab-content">
+    <main>
+        <!-- The lamp and the sea right now -->
+        <header>
             {% include 'partials/led_visualization.html' %}
-
-            <!-- Mobile: Surf conditions below lamp -->
-            <div class="lg:hidden mt-6 px-2">
-                {% include 'partials/surf_conditions.html' %}
+            <div>
+                <h1>{{ data.user.location }}</h1>
+                {% if data.conditions %}
+                <p id="conditions">{{ '%.1f'|format(data.conditions.wave_height_m * (3.28084 if in_feet else 1)) }} {{ 'ft' if in_feet else 'm' }}, {{ '%.0f'|format(data.conditions.wave_period_s) }} s, {{ '%.0f'|format(data.conditions.wind_speed_mps * MPS_TO_KNOTS) }} kts</p>
+                <p class="dim" id="verdict"></p>
+                {% else %}
+                <p id="conditions">No current data</p>
+                <p class="dim" id="verdict">Please check back in a few minutes.</p>
+                {% endif %}
             </div>
-        </div>
-    </div>
+        </header>
 
-    <!-- Desktop Grid: Lamp Config + Surf Conditions side by side -->
-    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Section: Lamp Configuration (Location tab on mobile) -->
-        <div class="dashboard-section order-2 lg:order-1" data-tab="location">
-            {% include 'partials/lamp_configuration.html' %}
-        </div>
+        <section>
+            <h2>My beach</h2>
+            <button type="button" class="row" id="beachButton"><span id="beachName">{{ data.user.location }}</span>{{ chevron() }}</button>
+        </section>
 
-        <!-- Desktop only: Surf Conditions in grid -->
-        <div class="hidden lg:block order-1 lg:order-2">
-            {% include 'partials/surf_conditions.html' %}
-        </div>
-    </div>
+        <section>
+            <h2>Alert me when</h2>
+            <div class="range-label"><span>Waves are</span><span id="waveRange"></span></div>
+            <div class="range"><div id="waveSlider"></div></div>
+            <div class="range-label"><span>Wind is</span><span id="windRange"></span></div>
+            <div class="range"><div id="windSlider"></div></div>
+        </section>
 
-    <!-- Section: Light Configuration -->
-    <div class="dashboard-section max-w-6xl mx-auto mt-4" data-tab="light">
-        {% include 'partials/light_configuration.html' %}
-    </div>
+        <section>
+            <div class="range-label"><h2>My colors</h2><span id="themeName"></span></div>
+            <div id="themes" role="group" aria-label="LED colors"></div>
+        </section>
 
-    <!-- Section: Quick Actions (More tab on mobile) -->
-    <div class="dashboard-section" data-tab="more">
-        {% include 'partials/quick_actions.html' %}
-    </div>
+        <section class="more">
+            <button type="button" class="row" id="moreButton"><b>Brightness, night hours and more</b>{{ chevron() }}</button>
+        </section>
 
-    <!-- Mobile Bottom Tab Navigation -->
-    {% include 'partials/mobile_bottom_nav.html' %}
+        <!-- Credit wording required by the IMS terms of use (clause 3) -->
+        <p class="credit">
+            At some Israeli beaches, wind data comes from the Israel Meteorological Service (IMS).
+            IMS is not responsible for the data or its use, and is not a party to its publication.
+        </p>
+    </main>
 
+    {% include 'partials/legal_footer.html' %}
+
+    {% include 'partials/beach_sheet.html' %}
+    {% include 'partials/more_sheet.html' %}
+    {% include 'partials/error_report_modal.html' %}
+    {% if data.user.is_admin %}{% include 'partials/led_error_codes.html' %}{% endif %}
 
     <!-- Broadcast Notifications -->
     <div id="broadcastContainer" class="fixed bottom-6 left-6 z-40 space-y-3 max-w-sm"></div>
 
-    <!-- LED Error Codes Bottom Sheet Drawer -->
-    {% include 'partials/led_error_codes.html' %}
+    <!-- popover puts it above an open sheet -->
+    <div id="toast" role="status" popover="manual"></div>
 
     <!-- Dashboard Configuration -->
     {% include 'partials/shared_config_script.html' %}
     <script defer src="{{ url_for('static', filename='js/config.js') }}"></script>
 
     <!-- Utilities -->
-    <script defer src="{{ url_for('static', filename='js/status-messages.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/api-client.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/save-setting.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/modal-manager.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/theme-manager.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/ripple-effect.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/flash-messages.js') }}"></script>
 
     <!-- Features -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
     <script defer src="{{ url_for('static', filename='js/features/location-update.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/wave-threshold.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/wind-threshold.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/brightness-control.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/unit-preference.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/off-hours.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/quiet-hours.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/features/alert-ranges.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/features/theme-picker.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/features/lamp-settings.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/features/error-report.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/features/broadcasts.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/features/arduino-management.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/mobile-tabs.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/features/jellyfish.js') }}"></script>
 
     <!-- LED Visualization -->
     <script defer src="{{ url_for('static', filename='js/led-visualization/core.js') }}"></script>
     <script defer src="{{ url_for('static', filename='js/led-visualization/data-fetcher.js') }}"></script>
 
-    <!-- Error Report Modal -->
-    {% include 'partials/error_report_modal.html' %}
-
     <!-- Dashboard Initialization -->
     <script defer src="{{ url_for('static', filename='js/dashboard-init.js') }}"></script>
     <script>
-        // Initialize dashboard with server-side configuration
         document.addEventListener('DOMContentLoaded', () => {
-            initDashboard({
-                location: '{{ data.user.location }}',
-                brightnessLevel: {{ data.user.brightness_level }},
-                quietTimesEnabled: {{ 'true' if data.user.quiet_times_enabled else 'false' }},
-                preferredOutput: '{{ data.user.preferred_output or "meters" }}',
-                offHoursEnabled: {{ 'true' if off_hours_feature_enabled else 'false' }},
-                {# Quoted: the identifier is the lamp's MAC (text), so emitting
-                   it bare would produce an undefined JS identifier. #}
-                arduinoId: {{ (data.arduinos[0].arduino_id if data.arduinos else '')|tojson }},
-                theme: '{{ data.user.theme }}'
-            });
+            initDashboard({{ {
+                'arduinoId': data.arduinos[0].arduino_id if data.arduinos else '',
+                'location': data.user.location,
+                'theme': data.user.theme,
+                'inFeet': in_feet,
+                'waveRangeM': [data.user.wave_threshold_m, data.user.wave_threshold_max_m],
+                'windRangeKnots': [data.user.wind_threshold_knots, data.user.wind_threshold_max_knots],
+                'conditions': {
+                    'waveM': data.conditions.wave_height_m,
+                    'windKnots': data.conditions.wind_speed_mps * MPS_TO_KNOTS
+                } if data.conditions else none,
+                'brightness': data.user.brightness_level,
+                'quietHours': data.user.quiet_times_enabled,
+                'sleep': {
+                    'enabled': data.user.off_times_enabled,
+                    'start': data.user.off_time_start.strftime('%H:%M') if data.user.off_time_start else '22:00',
+                    'end': data.user.off_time_end.strftime('%H:%M') if data.user.off_time_end else '06:00'
+                }
+            }|tojson }});
         });
     </script>
-    <script defer src="{{ url_for('static', filename='js/flash-messages.js') }}"></script>
-
-    {% include 'partials/legal_footer.html' %}
 </body>
 
 </html>
