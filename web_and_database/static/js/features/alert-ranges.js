@@ -1,16 +1,11 @@
 /**
- * "Alert me when": the wave and wind range sliders, and whether the sea
- * is inside them right now.
+ * "Alert me when": the wave and wind range sliders.
  */
 
 const AlertRanges = {
-    conditions: null,  // { waveM, windKnots }, or null without fresh data
-    ranges: {},
-
     init: function(config) {
         const limits = DashboardConfig.LIMITS;
         const perMeter = config.inFeet ? DashboardConfig.CONVERSIONS.METERS_TO_FEET : 1;
-        this.conditions = config.conditions;
 
         this.addSlider({
             name: 'wave',
@@ -34,7 +29,6 @@ const AlertRanges = {
             perSavedUnit: 1,
             url: DashboardConfig.API.UPDATE_WIND_THRESHOLD
         });
-        this.showVerdict();
     },
 
     /**
@@ -51,7 +45,6 @@ const AlertRanges = {
         const toSaved = values => values.map(value => Math.min(Number((value / perSavedUnit).toFixed(2)), savedMax));
         let timer = null;
 
-        this.ranges[name] = saved;
         const slider = noUiSlider.create(document.getElementById(`${name}Slider`), {
             start: toSlider(saved),
             connect: true,
@@ -65,41 +58,16 @@ const AlertRanges = {
         slider.on('update', (_, __, values) => {
             label.textContent = `${values[0].toFixed(decimals)} to ${values[1].toFixed(decimals)} ${unit}`;
         });
-        slider.on('slide', (_, __, values) => {
-            this.ranges[name] = toSaved(values);
-            this.showVerdict();
-        });
         slider.on('change', (_, __, values) => {
             const range = toSaved(values);
-            this.ranges[name] = range;
-            this.showVerdict();
-
             clearTimeout(timer);
             timer = setTimeout(async () => {
                 if (await saveSetting(url, { threshold_min: range[0], threshold_max: range[1] })) {
                     saved = range;
                 } else {
                     slider.set(toSlider(saved));
-                    this.ranges[name] = saved;
-                    this.showVerdict();
                 }
             }, 300);
         });
-    },
-
-    /** Same rule as the server's utils/threshold_logic.py: both ends are included. */
-    isInside: function(value, [min, max]) {
-        return value >= min && (max === null || value <= max);
-    },
-
-    showVerdict: function() {
-        if (!this.conditions) return;
-        const waves = this.isInside(this.conditions.waveM, this.ranges.wave);
-        const wind = this.isInside(this.conditions.windKnots, this.ranges.wind);
-        document.getElementById('verdict').textContent =
-            waves && wind ? 'Waves and wind are in your range'
-            : waves ? 'Waves are in your range'
-            : wind ? 'Wind is in your range'
-            : 'Outside your range right now';
     }
 };

@@ -83,7 +83,7 @@ header {
     align-items: center;
     padding: 8px 0 16px;
 }
-#conditions { font-size: 18px; font-weight: 500; margin: 10px 0 4px; }
+#conditions { font-size: 18px; font-weight: 500; margin-top: 10px; }
 
 /* The board fills x 107.6-237.6, y 52.6-497.6 of the 350x550 canvas; show only that */
 .lamp { position: relative; width: 100%; aspect-ratio: 130 / 445; }

@@ -57,12 +57,10 @@ const LocationUpdate = {
 
         const beachName = document.getElementById('beachName');
         const conditions = document.getElementById('conditions');
-        const verdict = document.getElementById('verdict');
-        const before = [conditions.textContent, verdict.textContent];
+        const before = conditions.textContent;
 
         beachName.textContent = name;
         conditions.textContent = `Checking the sea at ${name}...`;
-        verdict.textContent = '';
         this.button.disabled = true;
         LEDDataFetcher.setDraining(true);
 
@@ -72,7 +70,7 @@ const LocationUpdate = {
             return;
         }
         beachName.textContent = this.currentLocation;
-        [conditions.textContent, verdict.textContent] = before;
+        conditions.textContent = before;
         this.button.disabled = false;
         LEDDataFetcher.setDraining(false);
     }

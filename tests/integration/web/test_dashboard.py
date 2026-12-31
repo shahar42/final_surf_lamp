@@ -120,7 +120,6 @@ class TestDashboardPage:
         assert config["inFeet"] is True
         assert config["waveRangeM"] == [0.5, 2.5]
         assert config["sleep"] == {"enabled": True, "start": "23:00", "end": "07:00"}
-        assert config["conditions"]["waveM"] == 1.2
         assert "3.9 ft, 8 s, 10 kts" in page
         assert 'id="sleepSwitch"' in page
 
@@ -132,7 +131,6 @@ class TestDashboardPage:
         login(user)
         page = client.get("/dashboard").get_data(as_text=True)
         assert "No current data" in page
-        assert '"conditions": null' in page
 
     def test_admin_tools_are_only_for_admins(self, client, make_location, make_user, login):
         make_location()
