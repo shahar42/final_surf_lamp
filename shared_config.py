@@ -170,12 +170,13 @@ DEFAULT_BRIGHTNESS = BRIGHTNESS_LEVELS['MEDIUM']
 # Fixed brightness during quiet hours (power supply minimum load safety).
 QUIET_HOURS_BRIGHTNESS = BRIGHTNESS_LEVELS['LOW']
 
-# Threshold limits
+# Alert slider limits. The wind slider ends where the lamp's wind strip is full; a wind
+# maximum there means "or more" (calculate_thresholds in blueprints/api_arduino.py).
 THRESHOLD_LIMITS = {
     'WAVE_MIN': 0.0,
     'WAVE_MAX': 3.0,
     'WIND_MIN': 1.0,
-    'WIND_MAX': 40.0
+    'WIND_MAX': float(LAMP_DISPLAY_SCALE['wind_max_knots'])
 }
 
 # ============================================================================

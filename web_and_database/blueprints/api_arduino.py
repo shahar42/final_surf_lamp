@@ -14,7 +14,7 @@ from shared_config import DEFAULT_LED_THEME, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_W
 from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
-from config import DEFAULT_BRIGHTNESS, QUIET_HOURS_BRIGHTNESS, STALE_DATA_THRESHOLD
+from config import DEFAULT_BRIGHTNESS, QUIET_HOURS_BRIGHTNESS, STALE_DATA_THRESHOLD, THRESHOLD_LIMITS
 from redis_manager import get_redis_client
 from models.query_result import ArduinoQueryResult
 
@@ -174,10 +174,15 @@ def calculate_thresholds(qr: ArduinoQueryResult):
         user_max=getattr(qr.user, 'wave_threshold_max_m', None)
     )
 
+    # The top of the wind slider means "or more": no upper limit
+    wind_max_knots = qr.user.wind_threshold_max_knots
+    if wind_max_knots is not None and wind_max_knots >= THRESHOLD_LIMITS['WIND_MAX']:
+        wind_max_knots = None
+
     effective_wind_threshold_knots = calculate_effective_threshold(
         current_value=current_wind_knots,
         user_min=qr.user.wind_threshold_knots or DEFAULT_WIND_THRESHOLD_KNOTS,
-        user_max=getattr(qr.user, 'wind_threshold_max_knots', None)
+        user_max=wind_max_knots
     )
 
     return effective_wave_threshold_m, effective_wind_threshold_knots

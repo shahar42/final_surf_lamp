@@ -127,12 +127,21 @@ class TestThresholdShim:
         threshold on the wire must exceed any reading (field max, not a wrapped value)."""
         loc = make_location(wave_height_m=2.5, wind_speed_mps=20.0)  # 20 m/s = 38.9 kn
         user = make_user(location=loc.location, wave_threshold_m=1.0, wave_threshold_max_m=2.0,
-                         wind_threshold_knots=10.0, wind_threshold_max_knots=30.0)
+                         wind_threshold_knots=10.0, wind_threshold_max_knots=25.0)
         make_arduino(14, user, loc.location)
         surf, _ = decode_v3(get_v3(client, 14).data)
         assert surf.get_wave_threshold() == MAX_WAVE_THRESH_CM
         assert surf.get_wave_threshold() > surf.get_wave_height()
         assert surf.get_wind_threshold() == MAX_WIND_THRESH_KN
+
+    @pytest.mark.parametrize("wind_max", [30.0, 40.0])
+    def test_v3_top_of_wind_slider_means_or_more(self, client, make_location, make_user, make_arduino, wind_max):
+        """40 is from accounts saved when the slider went that far."""
+        loc = make_location(wind_speed_mps=22.0)  # 42.8 kn
+        user = make_user(location=loc.location, wind_threshold_knots=15.0, wind_threshold_max_knots=wind_max)
+        make_arduino(14, user, loc.location)
+        surf, _ = decode_v3(get_v3(client, 14).data)
+        assert surf.get_wind_threshold() == 15  # blink
 
     def test_v3_two_lamps_same_beach_different_owners(self, client, make_location, make_user, make_arduino):
         """End-to-end guard for the location-cache leak fixed in 207f0dd."""
