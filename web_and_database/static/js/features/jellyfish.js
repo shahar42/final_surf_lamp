@@ -8,7 +8,7 @@ const Jellyfish = (function() {
     // Total height of one jellyfish (bell + tentacles) in CSS px.
     const SIZE = 46;
     const SIZE_VARIATION = 0.15;     // +/- 15% per jellyfish
-    const COUNT = 3;
+    const COUNT = 4;
     const RISE_SPEED = 10;           // average upward drift, px/s
     const TENTACLES = 7;
     const ORAL_ARMS = 3;
