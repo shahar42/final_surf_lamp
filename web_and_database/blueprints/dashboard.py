@@ -8,6 +8,7 @@ import logging
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session, jsonify
 from config import SURF_LOCATIONS, BRIGHTNESS_LEVELS, DEFAULT_BRIGHTNESS
 from utils.decorators import login_required
+from utils.login_session import is_logged_in
 from utils.device_id import InvalidDeviceIdentifier, format_device_id, normalize_device_id
 from utils.location_refresh import refresh_in_background
 from data_base import get_user_lamp_data, add_arduino_to_user
@@ -145,7 +146,9 @@ def themes_page():
     return redirect(url_for('dashboard.dashboard'))
 
 @bp.route("/wifi-setup-guide")
-@login_required
 def wifi_setup_guide():
-    """Video and written steps for connecting the lamp to WiFi."""
-    return render_template('wifi_setup_guide.html')
+    """Video and written steps for connecting the lamp to WiFi.
+
+    Open to everyone: new customers connect the lamp before they register.
+    """
+    return render_template('wifi_setup_guide.html', logged_in=is_logged_in())

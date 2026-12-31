@@ -43,6 +43,9 @@
             {{ form.hidden_tag() }}
             {{ form.arduino_id() }}
 
+            <!-- New tab, so nothing typed here is lost -->
+            <a href="{{ url_for('dashboard.wifi_setup_guide') }}" target="_blank" class="block text-center text-white underline">Lamp not connected yet? See how</a>
+
             {% if not form.arduino_id.data %}
             <!-- Lamp MAC address: shown on the lamp's WiFi setup page. Hidden when a legacy QR card pre-filled the ID. -->
             <div>
@@ -176,7 +179,7 @@
 
         // Real-time validation setup
         document.addEventListener('DOMContentLoaded', function() {
-            validateField('password', (val) => val.length >= 8 && val.length <= 128);
+            validateField('password', (val) => val.length >= document.getElementById('password').minLength && val.length <= 128);
             validateField('name', (val) => /^[a-zA-Z0-9\s\-']{2,50}$/.test(val));
             validateField('email', (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) && val.length <= 255);
         });

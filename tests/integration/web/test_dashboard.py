@@ -185,6 +185,12 @@ class TestDashboardPage:
         with flask_app.app_context():
             assert _build_dashboard_data("ghost@example.com") == (None, None)
 
+    def test_wifi_guide_is_open_to_new_customers(self, client):
+        page = client.get("/wifi-setup-guide").get_data(as_text=True)
+        assert "/static/wifi-setup.mp4" in page
+        assert 'href="/register"' in page
+        assert "/wifi-setup-guide" in client.get("/register").get_data(as_text=True)
+
     def test_wifi_guide_shows_the_video(self, client, lamp, login):
         login(lamp[1])
         resp = client.get("/wifi-setup-guide")

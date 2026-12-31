@@ -14,6 +14,7 @@
     <style>
         header { display: block; }
         .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 600; }
+        .next { display: block; margin-top: 18px; padding: 13px; border-radius: 14px; background: var(--text-cream); color: var(--gradient-start); font-weight: 600; text-align: center; }
         h1 { font-size: 28px; margin: 4px 0; }
         video { display: block; margin: 16px auto 0; width: 100%; max-width: 340px; aspect-ratio: 9 / 16; border-radius: 22px; background: var(--sheet); }
         ol { list-style: decimal; padding-inline-start: 22px; }
@@ -25,7 +26,9 @@
 <body>
     <main>
         <header>
+            {% if logged_in %}
             <a class="back" href="{{ url_for('dashboard.dashboard') }}">Back</a>
+            {% endif %}
             <h1>Connect your lamp to WiFi</h1>
             <p class="dim">Watch this first. Your phone has no internet while it's joined to the lamp.</p>
             <video controls playsinline preload="metadata" aria-label="WiFi setup in 6 steps"
@@ -39,11 +42,17 @@
             <ol>
                 <li>On your phone, open Settings, then Wi-Fi.</li>
                 <li>Join <b>SurfLamp-Setup</b>. It has no password, and the setup page opens by itself.</li>
+                {% if not logged_in %}
+                <li>Tap <b>Copy</b> under your lamp's address. You'll paste it when you register. The lamp turns light blue.</li>
+                {% endif %}
                 <li>Tap <b>Configure WiFi</b>.</li>
                 <li>Pick your home network.</li>
                 <li>Enter its password and tap <b>Save</b>.</li>
-                <li>The lamp turns from pink to blue when it's connected.</li>
+                <li>When the lamp glows deep blue, it's connected.</li>
             </ol>
+            {% if not logged_in %}
+            <a class="next" href="{{ url_for('auth.register') }}">Lamp connected? Register</a>
+            {% endif %}
         </section>
 
         <section>
