@@ -16,7 +16,7 @@ const Toast = {
             toast.showPopover();
         }
         clearTimeout(this.timer);
-        this.timer = setTimeout(() => this.hide(), isError ? 6000 : 3000);
+        this.timer = setTimeout(() => this.hide(), 6000);
     },
 
     hide: function() {
@@ -41,16 +41,9 @@ async function saveSetting(url, body) {
 }
 
 /**
- * Open the dashboard again with fresh data, and show a message there if given.
+ * Open the dashboard again with fresh data.
  * Not reload(): browsers skip the cross-fade in dashboard.css on it.
  */
-function reopenDashboard(message) {
-    if (message) sessionStorage.setItem('dashboardMessage', message);
+function reopenDashboard() {
     window.location.replace(window.location.pathname);
-}
-
-function showReopenMessage() {
-    const message = sessionStorage.getItem('dashboardMessage');
-    sessionStorage.removeItem('dashboardMessage');
-    if (message) Toast.show(message);
 }

@@ -66,12 +66,27 @@ const LocationUpdate = {
 
         // The server answers once the new beach's data has arrived
         if (await saveSetting(DashboardConfig.API.UPDATE_LOCATION, { location: name })) {
-            reopenDashboard(`Saved. Your lamp will update within ${window.LAMP_FETCH_INTERVAL_MINUTES} minutes.`);
-            return;
+            Toast.show(`Saved. Your lamp will update within ${window.LAMP_FETCH_INTERVAL_MINUTES} minutes.`);
+            this.currentLocation = name;
+            await this.showNewSea();
+        } else {
+            beachName.textContent = this.currentLocation;
+            conditions.replaceChildren(...before);
         }
-        beachName.textContent = this.currentLocation;
-        conditions.replaceChildren(...before);
         this.button.disabled = false;
         LEDDataFetcher.setDraining(false);
+    },
+
+    /** Take the beach's name and numbers from a fresh dashboard, without reloading the page. */
+    showNewSea: async function() {
+        try {
+            const [response] = await Promise.all([fetch(window.location.pathname), LEDDataFetcher.fetchLampData()]);
+            const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
+            for (const selector of ['h1', '#conditions']) {
+                document.querySelector(selector).replaceWith(document.adoptNode(fresh.querySelector(selector)));
+            }
+        } catch (error) {
+            reopenDashboard();
+        }
     }
 };

@@ -179,14 +179,14 @@ const LEDDataFetcher = {
     fetchLampData: function() {
         const url = DashboardConfig.API.ARDUINO_DATA.replace('{id}', this.arduinoId);
 
-        fetch(url)
+        return fetch(url)
             .then(response => response.json())
             .then(data => {
                 if (data.data_available) {
                     // Update cache, the animate loop will handle the drawing
                     this.cachedData = data;
                 } else {
-                    console.log('No lamp data available yet');
+                    this.cachedData = null; // empty strips, not another beach's sea
                 }
             })
             .catch(error => {

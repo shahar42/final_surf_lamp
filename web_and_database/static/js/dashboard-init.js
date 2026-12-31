@@ -36,5 +36,4 @@ function initDashboard(config) {
     ErrorReport.init();
     Broadcasts.init();
     ArduinoManagement.init();
-    showReopenMessage();
 }
