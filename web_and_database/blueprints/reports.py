@@ -3,6 +3,7 @@ from flask import Blueprint, request, session
 from config import limiter
 from security_config import SecurityConfig
 from utils.decorators import login_required
+from utils.errors import unexpected_error
 from data_base import SessionLocal, ErrorReport, get_user_lamp_data
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,5 @@ def report_error():
         finally:
             db.close()
 
-    except Exception as e:
-        logger.error(f"Error in report_error endpoint: {e}")
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500

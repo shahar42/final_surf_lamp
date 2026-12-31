@@ -8,6 +8,8 @@ import logging
 import time
 from datetime import datetime
 
+from utils.errors import unexpected_error
+
 logger = logging.getLogger(__name__)
 
 SHEET_ID = '1YOD0rNt_FXNTXNYMBHEUsR6QrKhA5QYe5WxPkyMEeSw'
@@ -138,9 +140,8 @@ def add_to_waitlist(first_name, last_name, email, phone=None, ip_address=None, u
         })
         return True, "Successfully added to waitlist", next_id
 
-    except Exception as e:
-        logger.error(f"Google Sheets waitlist error: {e}")
-        return False, f"Error: {str(e)}", None
+    except Exception:
+        return False, unexpected_error(), None
 
 
 def get_waitlist_count():

@@ -176,3 +176,19 @@ class TestThemesBrightnessUnits:
         assert reload_user(db_session, lamp[1]).quiet_times_enabled is True
         client.post("/toggle-quiet-hours", json={"enabled": False})
         assert reload_user(db_session, lamp[1]).quiet_times_enabled is False
+
+
+@pytest.mark.integration
+class TestServerErrors:
+    def test_user_never_sees_the_raw_error(self, client, lamp, login, monkeypatch):
+        import blueprints.api_user as api_user
+
+        def broken():
+            raise RuntimeError("secret database detail")
+
+        login(lamp[1])
+        monkeypatch.setattr(api_user, "SessionLocal", broken)
+        resp = client.post("/update-brightness", json={"brightness": 0.6})
+        assert resp.status_code == 500
+        assert "Something went wrong" in resp.get_json()["message"]
+        assert "secret" not in resp.get_data(as_text=True)

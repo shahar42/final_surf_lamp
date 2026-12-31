@@ -17,6 +17,7 @@ from sqlalchemy.sql import func
 # Add parent directory to path to import shared_config
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from shared_config import DEFAULT_BRIGHTNESS, MULTI_SOURCE_LOCATIONS, DEFAULT_LED_THEME, DEFAULT_WIND_THRESHOLD_KNOTS, DEFAULT_WIND_THRESHOLD_MAX_KNOTS, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WAVE_THRESHOLD_MAX_M, LAMP_ONLINE_THRESHOLD_SECONDS
+from utils.errors import unexpected_error
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -44,7 +45,8 @@ try:
         max_overflow=20,
         pool_pre_ping=True,
         pool_recycle=1800,
-        echo=False
+        echo=False,
+        hide_parameters=True  # keeps emails and password hashes out of logged errors
     )
     logger.info("Database engine created")
 except Exception as e:
@@ -302,9 +304,9 @@ def add_user_and_lamp(name, email, password_hash, arduino_id, location, theme, u
             return False, "This lamp is already registered to an account.", None
         if 'users_username_key' in error_msg: return False, "Username taken", None
         return False, "Registration failed", None
-    except Exception as e:
+    except Exception:
         db.rollback()
-        return False, str(e), None
+        return False, unexpected_error(), None
     finally:
         db.close()
 
@@ -330,9 +332,9 @@ def add_arduino_to_user(user_id, arduino_id, location):
     except IntegrityError:
         db.rollback()
         return False, "Arduino ID already registered"
-    except Exception as e:
+    except Exception:
         db.rollback()
-        return False, str(e)
+        return False, unexpected_error()
     finally:
         db.close()
 
@@ -392,9 +394,9 @@ def update_user_location(user_id, new_location):
 
         db.commit()
         return True, "Location updated"
-    except Exception as e:
+    except Exception:
         db.rollback()
-        return False, str(e)
+        return False, unexpected_error()
     finally:
         db.close()
 

@@ -11,6 +11,7 @@ from flask import Blueprint, request, session, jsonify
 from config import limiter, SURF_LOCATIONS, THRESHOLD_LIMITS
 from security_config import SecurityConfig
 from utils.decorators import login_required
+from utils.errors import unexpected_error
 from utils.rate_limit import check_location_change_limit, record_location_change
 from utils.threshold_logic import validate_threshold_range
 from data_base import SessionLocal, User, update_user_location
@@ -72,8 +73,8 @@ def update_location():
         else:
             return {'success': False, 'message': message}, 500
 
-    except Exception as e:
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500
 
 @bp.route("/update-threshold", methods=['POST'])
 @login_required
@@ -117,8 +118,8 @@ def update_threshold():
 
     except ValueError as e:
         return {'success': False, 'message': 'Invalid threshold value format'}, 400
-    except Exception as e:
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500
 
 @bp.route("/update-wind-threshold", methods=['POST'])
 @login_required
@@ -162,8 +163,8 @@ def update_wind_threshold():
 
     except ValueError as e:
         return {'success': False, 'message': 'Invalid threshold value format'}, 400
-    except Exception as e:
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500
 
 @bp.route("/update-off-times", methods=['POST'])
 @login_required
@@ -200,8 +201,8 @@ def update_off_times():
         finally:
             db.close()
 
-    except Exception as e:
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500
 
 @bp.route("/update-led-theme", methods=['POST'])
 @login_required
@@ -228,9 +229,8 @@ def update_led_theme():
         finally:
             db.close()
 
-    except Exception as e:
-        logger.error(f"❌ Error updating LED theme: {e}")
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500
 
 @bp.route("/update-brightness", methods=['POST'])
 @login_required
@@ -257,9 +257,8 @@ def update_brightness():
         finally:
             db.close()
 
-    except Exception as e:
-        logger.error(f"❌ Error updating brightness: {e}")
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500
 
 @bp.route("/update-unit-preference", methods=['POST'])
 @login_required
@@ -286,9 +285,8 @@ def update_unit_preference():
         finally:
             db.close()
 
-    except Exception as e:
-        logger.error(f"❌ Error updating unit preference: {e}")
-        return {'success': False, 'message': f'Server error: {str(e)}'}, 500
+    except Exception:
+        return {'success': False, 'message': unexpected_error()}, 500
 
 @bp.route("/toggle-quiet-hours", methods=['POST'])
 @login_required
@@ -313,6 +311,5 @@ def toggle_quiet_hours():
         finally:
             db.close()
 
-    except Exception as e:
-        logger.error(f"❌ Error toggling quiet hours: {e}")
-        return jsonify({'success': False, 'message': f'Server error: {str(e)}'}), 500
+    except Exception:
+        return jsonify({'success': False, 'message': unexpected_error()}), 500

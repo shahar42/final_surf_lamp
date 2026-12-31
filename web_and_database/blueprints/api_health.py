@@ -31,7 +31,8 @@ def health_check():
         }
         db.close()
     except Exception as e:
-        health_status["services"]["database"] = {"status": "down", "error": str(e)}
+        logger.error(f"Health check, database: {e}")
+        health_status["services"]["database"] = {"status": "down", "error": "Unavailable"}
         health_status["status"] = "unhealthy"
 
     # Check Redis
@@ -49,7 +50,8 @@ def health_check():
             health_status["services"]["redis"] = {"status": "down", "error": "Redis client unavailable"}
             health_status["status"] = "degraded"
     except Exception as e:
-        health_status["services"]["redis"] = {"status": "down", "error": str(e)}
+        logger.error(f"Health check, redis: {e}")
+        health_status["services"]["redis"] = {"status": "down", "error": "Unavailable"}
         health_status["status"] = "degraded"
 
     # Check Processor Heartbeat
@@ -70,7 +72,8 @@ def health_check():
             health_status["services"]["processor"] = {"status": "unknown", "error": "No heartbeat found"}
         db.close()
     except Exception as e:
-        health_status["services"]["processor"] = {"status": "error", "error": str(e)}
+        logger.error(f"Health check, processor: {e}")
+        health_status["services"]["processor"] = {"status": "error", "error": "Unavailable"}
 
     # Metrics
     try:

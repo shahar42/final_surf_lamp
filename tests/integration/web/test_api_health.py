@@ -36,7 +36,7 @@ class TestHealth:
         redis_manager.redis_client = Raising()
         body = client.get("/api/health").get_json()
         assert body["services"]["redis"]["status"] == "down"
-        assert body["services"]["redis"]["error"] == "nope"
+        assert body["services"]["redis"]["error"] == "Unavailable"  # public page: the real error is only logged
 
     def test_health_has_timestamp(self, client):
         body = client.get("/api/health").get_json()

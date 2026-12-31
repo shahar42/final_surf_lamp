@@ -12,6 +12,7 @@ from flask import Blueprint, request, make_response
 from data_base import SessionLocal, Arduino, Location, User
 from shared_config import DEFAULT_LED_THEME, DEFAULT_WAVE_THRESHOLD_M, DEFAULT_WIND_THRESHOLD_KNOTS, LAMP_FETCH_INTERVAL_MS, MPS_TO_KNOTS
 from utils.helpers import get_hours_status_for_user, get_current_tz_offset, get_sunset_info_cached, get_coordinates_cached
+from utils.errors import unexpected_error
 from utils.threshold_logic import calculate_effective_threshold
 from utils.device_id import InvalidDeviceIdentifier, normalize_device_id
 from config import DEFAULT_BRIGHTNESS, QUIET_HOURS_BRIGHTNESS, STALE_DATA_THRESHOLD, THRESHOLD_LIMITS
@@ -118,10 +119,9 @@ def update_arduino_timestamp(arduino_id, is_physical):
 
         return arduino, None
 
-    except Exception as e:
+    except Exception:
         db.rollback()
-        logger.error(f"❌ Database error: {e}")
-        return None, str(e)
+        return None, unexpected_error()
     finally:
         db.close()
 
