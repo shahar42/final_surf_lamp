@@ -15,6 +15,5 @@ Flask-Mail==0.9.1
 pytz==2024.1
 astral==3.2
 cryptography>=42.0.0
-markdown
 pybind11>=2.7.0
 requests>=2.31.0

@@ -5,7 +5,6 @@ author: shahar nitzan
 
 import os
 import logging
-import markdown
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session, jsonify
 from config import SURF_LOCATIONS, BRIGHTNESS_LEVELS, DEFAULT_BRIGHTNESS
 from utils.decorators import login_required
@@ -148,22 +147,5 @@ def themes_page():
 @bp.route("/wifi-setup-guide")
 @login_required
 def wifi_setup_guide():
-    """
-    Display WiFi setup instructions for configuring lamp WiFi connection.
-    """
-    try:
-        # Read markdown file from parent directory (web_and_database)
-        markdown_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Wifi_Config_instructions.md')
-        with open(markdown_path, 'r', encoding='utf-8') as f:
-            markdown_content = f.read()
-
-        html_content = markdown.markdown(markdown_content, extensions=['extra', 'nl2br'])
-
-        return render_template('wifi_setup_guide.html', instructions_html=html_content)
-    except FileNotFoundError:
-        flash('WiFi setup guide not found. Please contact support.', 'error')
-        return redirect(url_for('dashboard.dashboard'))
-    except Exception as e:
-        logger.error(f"Error loading WiFi setup guide: {e}")
-        flash('Error loading WiFi setup guide.', 'error')
-        return redirect(url_for('dashboard.dashboard'))
+    """Video and written steps for connecting the lamp to WiFi."""
+    return render_template('wifi_setup_guide.html')

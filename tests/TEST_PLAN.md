@@ -456,7 +456,7 @@ V1, V2, callback, status.
 | P0 | `test_add_arduino_returns_json_not_500` | regression for 321e621 jsonify |
 | P1 | `test_dashboard_requires_login` | |
 | P1 | `test_dashboard_hides_stale_conditions` | regression for 56f8803 |
-| P2 | `test_wifi_guide_renders_markdown` | |
+| P2 | `test_wifi_guide_shows_the_video` | |
 
 ### `tests/integration/web/test_api_user.py`
 One test per endpoint for happy path, one for validation, one for auth.

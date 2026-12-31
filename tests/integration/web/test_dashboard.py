@@ -185,7 +185,10 @@ class TestDashboardPage:
         with flask_app.app_context():
             assert _build_dashboard_data("ghost@example.com") == (None, None)
 
-    def test_wifi_guide_renders_markdown(self, client, lamp, login):
+    def test_wifi_guide_shows_the_video(self, client, lamp, login):
         login(lamp[1])
         resp = client.get("/wifi-setup-guide")
         assert resp.status_code == 200
+        assert b"/static/wifi-setup.mp4" in resp.data
+        # Phones only play a video if the server can send it in parts
+        assert client.get("/static/wifi-setup.mp4", headers={"Range": "bytes=0-99"}).status_code == 206
