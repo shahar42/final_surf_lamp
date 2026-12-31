@@ -28,4 +28,5 @@
 - `render_latest_deployment_logs`: Gets logs from latest deployment.
 - `create_background_worker`: Creates a new background worker.
 - `create_web_service`: Creates a new web service.
+- `set_deploy_branch`: Changes which git branch a service deploys from.
 - `trigger_deploy`: Triggers a manual service deployment.
