@@ -214,8 +214,9 @@ const LocationUpdate = {
         this.searchInput.disabled = true;
 
         if (this.statusDiv) {
-            StatusMessage.loading(this.statusDiv);
+            StatusMessage.loading(this.statusDiv, `Checking the sea at ${locationName}...`);
         }
+        LEDDataFetcher.setDraining(true);
 
         try {
             const result = await ApiClient.post(
@@ -224,20 +225,18 @@ const LocationUpdate = {
             );
 
             if (result.ok) {
-                this.currentLocation = locationName;
-                if (this.hiddenInput) {
-                    this.hiddenInput.value = locationName;
-                }
-                if (this.statusDiv) {
-                    StatusMessage.success(this.statusDiv, result.data.message);
-                }
+                // The server has already waited for the new beach's data.
+                // Not reload(): browsers skip the dashboard.css cross-fade on it.
+                window.location.replace(window.location.pathname);
             } else {
+                LEDDataFetcher.setDraining(false);
                 this.searchInput.value = this.currentLocation;
                 if (this.statusDiv) {
                     StatusMessage.error(this.statusDiv, 'Error: ' + result.data.message);
                 }
             }
         } catch (error) {
+            LEDDataFetcher.setDraining(false);
             this.searchInput.value = this.currentLocation;
             if (this.statusDiv) {
                 StatusMessage.error(this.statusDiv, 'Failed to update location');

@@ -11,6 +11,7 @@ import pytest
 
 import background_processor
 import location_updater
+import wind_sources
 
 from .conftest import WAVE, WIND, location_row
 
@@ -27,12 +28,11 @@ class TestFetchPlan:
         speeds = {"Sdot Yam": 3.0, "Hilton Beach (Tel Aviv)": 1.0, "Bat Galim (Haifa)": 5.0}
         by_url = {get_api_sources_for_location(n)["wind"][0]: v for n, v in speeds.items()}
 
-        def fake_fetch(api_key, endpoints, method="api"):
-            if "marine-api" in endpoints[0]:
-                return dict(WAVE)
-            return {"wind_speed_mps": by_url[endpoints[0]], "wind_direction_deg": 90}
+        def fake_wind(api_key, url, has_fallback=False):
+            return {"wind_speed_mps": by_url[url], "wind_direction_deg": 90} if url in by_url else None
 
-        monkeypatch.setattr(location_updater, "fetch_surf_data_with_fallback", fake_fetch)
+        monkeypatch.setattr(location_updater, "fetch_surf_data_with_fallback", lambda *a: dict(WAVE))
+        monkeypatch.setattr(wind_sources, "fetch_surf_data", fake_wind)
         seed(list(speeds))
         assert background_processor.process_all_lamps() is True
         assert {n: location_row(session, n).wind_speed_mps for n in speeds} == speeds
@@ -116,16 +116,19 @@ class TestFailures:
         assert background_processor.process_all_lamps() is True
         assert location_row(session, "Sdot Yam").wave_height_m == WAVE["wave_height_m"]
 
-    def test_wind_failure_zeroes_wind_fields_current_behaviour(self, seed, fetch, session):
-        """Pinned, not endorsed: when every wind source fails the upsert writes
-        wind_speed_mps = 0 rather than keeping the previous reading. Lamps then
-        show calm wind during an API outage. Changing this is a product decision."""
-        seed(["Sdot Yam"])
+    def test_wind_failure_keeps_last_reading(self, seed, fetch, session):
+        seed(["Sdot Yam"])  # seeded with 2.0 m/s from 90
         fetch.fail.update({"wind_speed_10m", "openweathermap"})
         background_processor.process_all_lamps()
         row = location_row(session, "Sdot Yam")
-        assert row.wind_speed_mps == 0.0
-        assert row.wind_direction_deg == 0
+        assert row.wind_speed_mps == 2.0
+        assert row.wind_direction_deg == 90
+
+    def test_wind_failure_at_new_beach_saves_unknown_not_calm(self, seed, fetch, session):
+        seed(["Sdot Yam"], with_rows=False)
+        fetch.fail.update({"wind_speed_10m", "openweathermap"})
+        background_processor.process_all_lamps()
+        assert location_row(session, "Sdot Yam").wind_speed_mps is None
 
     def test_cycle_returns_false_on_db_error(self, seed, fetch, monkeypatch):
         from sqlalchemy import create_engine
@@ -137,9 +140,26 @@ class TestFailures:
 
 
 @pytest.mark.integration
+class TestMeasuredWind:
+    def test_nearby_station_wins_and_forecasts_are_not_asked(self, seed, fetch, session, ims_wind):
+        ims_wind["46"] = {"wind_speed_mps": 9.0, "wind_direction_deg": 300}
+        seed(["Sdot Yam"])
+        background_processor.process_all_lamps()
+        row = location_row(session, "Sdot Yam")
+        assert (row.wind_speed_mps, row.wind_direction_deg) == (9.0, 300)
+        assert fetch.wind_calls == []
+
+    def test_beach_far_from_any_station_uses_forecasts(self, seed, fetch, session, ims_wind):
+        ims_wind.update({n: {"wind_speed_mps": 9.0, "wind_direction_deg": 300} for n in ("106", "44", "46", "178")})
+        seed(["Ashdod (Gil Beach)"])
+        background_processor.process_all_lamps()
+        assert location_row(session, "Ashdod (Gil Beach)").wind_speed_mps == WIND["wind_speed_mps"]
+
+
+@pytest.mark.integration
 class TestWindFallbackEndToEnd:
     def test_wind_falls_back_to_openweathermap_when_open_meteo_fails(self, seed, session, monkeypatch):
-        """Real fetch_surf_data_with_fallback + mocked HTTP: Open-Meteo wind 503,
+        """Real weather client + mocked HTTP: Open-Meteo wind 503,
         OpenWeatherMap answers, lamps get OWM wind."""
         import json
         import responses

@@ -13,11 +13,11 @@ from typing import List, Dict, Optional
 # Global beach data with region and timezone metadata
 ALL_BEACHES: List[Dict] = [
     # North Coast
-    {"english_name": "Achziv Beach", "hebrew_name": "חוף אכזיב", "latitude": 33.0536, "longitude": 35.2714, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
-    {"english_name": "Betzet Beach", "hebrew_name": "חוף בצת", "latitude": 32.9750, "longitude": 35.1650, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
-    {"english_name": "Shavei Tzion", "hebrew_name": "שבי ציון", "latitude": 33.0278, "longitude": 35.2572, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
-    {"english_name": "Sokolov Beach (Nahariya)", "hebrew_name": "חוף סוקולוב", "latitude": 32.9892, "longitude": 35.2431, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
-    {"english_name": "Kiryat Yam", "hebrew_name": "קריית ים", "latitude": 32.9533, "longitude": 35.2125, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Haifa"]},
+    {"english_name": "Achziv Beach", "hebrew_name": "חוף אכזיב", "latitude": 33.0441, "longitude": 35.1010, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
+    {"english_name": "Betzet Beach", "hebrew_name": "חוף בצת", "latitude": 33.0809, "longitude": 35.1062, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
+    {"english_name": "Shavei Tzion", "hebrew_name": "שבי ציון", "latitude": 32.9833, "longitude": 35.0815, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
+    {"english_name": "Sokolov Beach (Nahariya)", "hebrew_name": "חוף סוקולוב", "latitude": 33.0045, "longitude": 35.0872, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Nahariya"]},
+    {"english_name": "Kiryat Yam", "hebrew_name": "קריית ים", "latitude": 32.8489, "longitude": 35.0616, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Haifa"]},
     {"english_name": "Bat Galim (Haifa)", "hebrew_name": "בת גלים", "latitude": 32.8242, "longitude": 34.9897, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Haifa"]},
     {"english_name": "Backdoor (Haifa)", "hebrew_name": "בקדור", "latitude": 32.8300, "longitude": 34.9800, "region": "North Coast", "country": "Israel", "tags": ["Israel", "Mediterranean", "North Coast", "Haifa"]},
 

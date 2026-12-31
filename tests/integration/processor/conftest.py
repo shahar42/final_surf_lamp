@@ -16,6 +16,7 @@ from sqlalchemy.orm import sessionmaker
 import background_processor
 import data_base
 import location_updater
+import wind_sources
 
 WAVE = {"wave_height_m": 1.4, "wave_period_s": 7.0}
 WIND = {"wind_speed_mps": 6.0, "wind_direction_deg": 250}
@@ -68,7 +69,7 @@ def seed(session):
 
 
 class FetchRecorder:
-    """Stand-in for weather_api_client.fetch_surf_data_with_fallback.
+    """Stand-in for the weather_api_client fetch functions.
 
     Decides wave vs wind by URL and returns canned data, or None for URLs in
     `fail`. Records every call so tests can count fetches per cycle."""
@@ -90,6 +91,9 @@ class FetchRecorder:
                 return dict(self.wind)
         return None
 
+    def fetch_one(self, api_key, endpoint, wave_calculation_method="api", has_fallback=False):
+        return self(api_key, [endpoint], wave_calculation_method)
+
     @property
     def wave_calls(self):
         return [c for c in self.calls if any("marine-api" in u for u in c)]
@@ -103,7 +107,16 @@ class FetchRecorder:
 def fetch(monkeypatch):
     rec = FetchRecorder()
     monkeypatch.setattr(location_updater, "fetch_surf_data_with_fallback", rec)
+    monkeypatch.setattr(wind_sources, "fetch_surf_data", rec.fetch_one)
     return rec
+
+
+@pytest.fixture(autouse=True)
+def ims_wind(monkeypatch):
+    """Measured wind per IMS station number. Empty (IMS down) unless a test fills it."""
+    winds = {}
+    monkeypatch.setattr(wind_sources, "get_measured_wind", winds.get)
+    return winds
 
 
 def location_row(session, name):

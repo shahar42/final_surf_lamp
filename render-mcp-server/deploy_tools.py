@@ -284,6 +284,35 @@ The service is now building and will be available at the URL above once deployed
 
 
     @mcp.tool()
+    async def set_deploy_branch(
+        service_id: str,
+        branch: str,
+        api_key: Optional[str] = None
+    ) -> str:
+        """
+        Change which git branch a service deploys from.
+
+        This does not deploy: call trigger_deploy afterwards. From then on, pushes
+        to the previous branch no longer go live on this service.
+
+        Args:
+            service_id: Render service ID (srv-...)
+            branch: Branch name; it must already be pushed to the service's repository
+            api_key: Render API key (defaults to the RENDER_API_KEY env var)
+        """
+        try:
+            before = await make_render_request("GET", f"/services/{service_id}", api_key)
+            await make_render_request("PATCH", f"/services/{service_id}", api_key, {"branch": branch})
+            after = await make_render_request("GET", f"/services/{service_id}", api_key)
+            if after.get("branch") != branch:
+                return f"ERROR: Render still reports branch '{after.get('branch')}' for {after.get('name')}"
+            return (f"SUCCESS: {after.get('name')} now deploys from '{branch}' (was '{before.get('branch')}')\n"
+                    f"NOTE: Nothing was deployed. Call trigger_deploy to make it live.")
+        except Exception as e:
+            return f"ERROR: Failed to change branch: {str(e)}"
+
+
+    @mcp.tool()
     async def trigger_deploy(
         service_id: str,
         clear_cache: bool = False,

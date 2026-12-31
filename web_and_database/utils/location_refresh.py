@@ -28,8 +28,10 @@ def mask_api_keys_in_logs():
 
 
 def refresh_in_background(location):
-    """Update the beach without making the user wait for the weather APIs."""
-    threading.Thread(target=refresh_if_stale, args=(location,), daemon=True).start()
+    """Start updating the beach. Returns the thread, for callers that want to wait."""
+    thread = threading.Thread(target=refresh_if_stale, args=(location,), daemon=True)
+    thread.start()
+    return thread
 
 
 def refresh_if_stale(location):

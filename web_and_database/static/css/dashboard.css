@@ -299,6 +299,14 @@ select {
 }
 
 
+/* Cross-fade when the dashboard reopens after a beach change */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+
 /* ===================================
    VIEW TRANSITIONS (Mobile)
    Native, hardware-accelerated state transitions
