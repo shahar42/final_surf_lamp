@@ -15,6 +15,8 @@ const LEDDataFetcher = {
     animationFrameId: null,
     time: 0,
     cachedData: null, // Store data for animation loop
+    fillLevel: 0, // 0 = strips empty, 1 = strips at their real level
+    draining: false,
 
     /**
      * Initialize LED data fetcher
@@ -62,12 +64,29 @@ const LEDDataFetcher = {
     },
 
     /**
+     * Empty the strips while waiting for another beach, or let them refill.
+     */
+    setDraining: function(draining) {
+        this.draining = draining;
+    },
+
+    /**
+     * Glide the strips one frame toward empty or full.
+     */
+    stepFillLevel: function() {
+        const target = this.draining ? 0 : 1;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.fillLevel = reducedMotion ? 1 : this.fillLevel + (target - this.fillLevel) * 0.05;
+    },
+
+    /**
      * Animation Loop
      */
     animate: function() {
         this.time += 0.05; // Increment time for wave physics
         
         if (this.cachedData) {
+            this.stepFillLevel();
             this.updateLEDVisualization(this.cachedData);
         } else if (this.imageLoaded) {
             // If no data yet but image loaded, just draw the board
@@ -127,9 +146,9 @@ const LEDDataFetcher = {
         LEDVisualizationCore.drawSurfboard(
             this.ctx,
             this.canvas,
-            periodFill,
-            windFill,
-            waveFill,
+            periodFill * this.fillLevel,
+            windFill * this.fillLevel,
+            waveFill * this.fillLevel,
             theme,
             windDirColor,
             this.imageLoaded ? this.lampImage : null,

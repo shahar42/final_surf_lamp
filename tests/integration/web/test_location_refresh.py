@@ -1,6 +1,8 @@
 """A beach is fetched as soon as a lamp is placed there, if its data is old."""
 
 import logging
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -35,6 +37,33 @@ class TestTriggers:
         login(lamp[1])
         client.post("/update-location", json={"location": "Hilton Beach (Tel Aviv)"})
         assert refreshed == ["Hilton Beach (Tel Aviv)"]
+
+    def test_beach_change_waits_for_the_new_data(self, client, lamp, login, monkeypatch):
+        """The dashboard reloads on the reply, so the fetch must be done by then."""
+        from blueprints import api_user
+        done = []
+
+        def slow_refresh(name):
+            time.sleep(0.2)
+            done.append(name)
+        monkeypatch.setattr(location_refresh, "refresh_if_stale", slow_refresh)
+        monkeypatch.setattr(api_user, "refresh_in_background", location_refresh.refresh_in_background)
+        login(lamp[1])
+        client.post("/update-location", json={"location": "Hilton Beach (Tel Aviv)"})
+        assert done == ["Hilton Beach (Tel Aviv)"]
+
+    def test_beach_change_does_not_wait_forever(self, client, lamp, login, monkeypatch):
+        from blueprints import api_user
+        release = threading.Event()
+        monkeypatch.setattr(location_refresh, "refresh_if_stale", lambda name: release.wait(10))
+        monkeypatch.setattr(api_user, "refresh_in_background", location_refresh.refresh_in_background)
+        monkeypatch.setattr(api_user, "REFRESH_WAIT_SECONDS", 0.1)
+        login(lamp[1])
+        started = time.monotonic()
+        resp = client.post("/update-location", json={"location": "Hilton Beach (Tel Aviv)"})
+        release.set()
+        assert resp.status_code == 200
+        assert time.monotonic() - started < 5
 
 
 @pytest.mark.integration

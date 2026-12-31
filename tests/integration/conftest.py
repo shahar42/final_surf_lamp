@@ -9,6 +9,7 @@ and empty in-process caches.
 
 import os
 from datetime import datetime, time, timezone
+from unittest.mock import Mock
 
 import pytest
 from sqlalchemy.orm import sessionmaker
@@ -84,8 +85,13 @@ def refreshed(flask_app, monkeypatch):
     """Beaches the web app asked to refresh. Recorded only: no thread, no HTTP."""
     from blueprints import api_user, auth, dashboard
     names = []
+
+    def record(name):
+        names.append(name)
+        return Mock()  # stands in for the thread
+
     for module in (api_user, auth, dashboard):
-        monkeypatch.setattr(module, "refresh_in_background", names.append)
+        monkeypatch.setattr(module, "refresh_in_background", record)
     return names
 
 

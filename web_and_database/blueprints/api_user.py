@@ -35,6 +35,9 @@ def _parse_hhmm(value):
             continue
     raise ValueError(f'invalid time: {value!r}')
 
+# A slower refresh carries on in the background after the reply
+REFRESH_WAIT_SECONDS = 8
+
 @bp.route("/update-location", methods=['POST'])
 @login_required
 @limiter.limit(lambda: SecurityConfig.RATE_LIMITS['user_update_location'])
@@ -59,10 +62,12 @@ def update_location():
 
         if success:
             session['user_location'] = new_location
-            refresh_in_background(new_location)
+            refresh = refresh_in_background(new_location)
             # Invalidate cached coordinates when user changes location
             from utils.helpers import invalidate_user_coordinates_cache
             invalidate_user_coordinates_cache(user_id)
+            # The dashboard reloads on this reply, so let the new readings land first
+            refresh.join(timeout=REFRESH_WAIT_SECONDS)
             return {'success': True, 'message': 'Update success, data will update soon'}
         else:
             return {'success': False, 'message': message}, 500
