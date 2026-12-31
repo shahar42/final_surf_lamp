@@ -73,6 +73,7 @@ class TestMeasuredWind:
 @pytest.mark.parametrize("beach, station", [
     ("Olga Beach (Hadera)", "46"), ("Caesarea (Arches)", "46"), ("Sdot Yam", "46"),
     ("Hilton Beach (Tel Aviv)", "178"),
+    ("Achziv Beach", "106"), ("Betzet Beach", "106"),
     ("Ashdod (Gil Beach)", None), ("Waikiki Beach (Honolulu)", None), ("No Such Beach", None),
 ])
 def test_station_for_beach(beach, station):

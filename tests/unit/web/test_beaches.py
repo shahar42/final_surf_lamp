@@ -29,6 +29,20 @@ class TestBeachData:
             assert beach["english_name"].strip(), "empty english_name"
             assert isinstance(beach["tags"], list) and beach["tags"], f"{beach['english_name']} has no tags"
 
+    def test_israeli_beaches_are_on_the_coast(self):
+        """Five northern beaches once sat up to 16 km inland and got inland wind."""
+        coast = [(31.60, 34.48), (31.81, 34.63), (32.06, 34.755), (32.47, 34.88), (32.83, 34.985),
+                 (32.85, 35.06), (32.93, 35.075), (33.09, 35.105)]  # (latitude, longitude), south to north
+        for beach in get_all_beaches():
+            if beach["country"] != "Israel":
+                continue
+            lat, lng = beach["latitude"], beach["longitude"]
+            (lat1, lng1), (lat2, lng2) = next(
+                pair for pair in zip(coast, coast[1:]) if pair[0][0] <= lat <= pair[1][0])
+            coast_lng = lng1 + (lng2 - lng1) * (lat - lat1) / (lat2 - lat1)
+            km_off = abs(lng - coast_lng) * 94
+            assert km_off < 3, f"{beach['english_name']} is {km_off:.1f} km from the coast"
+
     def test_beach_names_unique(self):
         names = get_all_beach_names()
         dupes = {n for n in names if names.count(n) > 1}
