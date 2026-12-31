@@ -94,7 +94,17 @@
             <div>
                 <h1>{{ data.user.location }}</h1>
                 {% if data.conditions %}
-                <p id="conditions">{{ '%.1f'|format(data.conditions.wave_height_m * (3.28084 if in_feet else 1)) }} {{ 'ft' if in_feet else 'm' }}, {{ '%.0f'|format(data.conditions.wave_period_s) }} s, {{ '%.0f'|format(data.conditions.wind_speed_mps * MPS_TO_KNOTS) }} kts</p>
+                <div id="conditions">
+                    <!-- Bar colors match the lamp's strips (theme-picker.js) -->
+                    <dl>
+                        <dt class="wave">Waves</dt>
+                        <dd>{{ '%.1f'|format(data.conditions.wave_height_m * (3.28084 if in_feet else 1)) }} {{ 'ft' if in_feet else 'm' }}</dd>
+                        <dt class="wind">Wind</dt>
+                        <dd>{{ '%.0f'|format(data.conditions.wind_speed_mps * MPS_TO_KNOTS) }} kts</dd>
+                        <dt class="period">Period</dt>
+                        <dd>{{ '%.0f'|format(data.conditions.wave_period_s) }} s</dd>
+                    </dl>
+                </div>
                 {% else %}
                 <p id="conditions">No current data. Please check back in a few minutes.</p>
                 {% endif %}

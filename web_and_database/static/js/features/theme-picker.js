@@ -33,6 +33,10 @@ const ThemePicker = {
         this.container.querySelectorAll('button').forEach(button => {
             button.setAttribute('aria-pressed', button.dataset.theme === id);
         });
+        // The bars next to the wave, wind and period numbers
+        for (const [strip, color] of Object.entries(LedThemes.rgb(id))) {
+            document.documentElement.style.setProperty(`--${strip}-strip`, ThemeManager.rgbToString(color));
+        }
         LEDDataFetcher.updateTheme(id);
     },
 

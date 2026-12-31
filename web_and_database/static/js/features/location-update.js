@@ -57,7 +57,7 @@ const LocationUpdate = {
 
         const beachName = document.getElementById('beachName');
         const conditions = document.getElementById('conditions');
-        const before = conditions.textContent;
+        const before = [...conditions.childNodes];
 
         beachName.textContent = name;
         conditions.textContent = `Checking the sea at ${name}...`;
@@ -70,7 +70,7 @@ const LocationUpdate = {
             return;
         }
         beachName.textContent = this.currentLocation;
-        conditions.textContent = before;
+        conditions.replaceChildren(...before);
         this.button.disabled = false;
         LEDDataFetcher.setDraining(false);
     }

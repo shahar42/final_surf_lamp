@@ -83,7 +83,14 @@ header {
     align-items: center;
     padding: 8px 0 16px;
 }
-#conditions { font-size: 18px; font-weight: 500; margin-top: 10px; }
+#conditions { font-size: 18px; margin-top: 14px; }
+#conditions dl { display: inline-grid; grid-template-columns: auto auto; gap: 8px 24px; text-align: start; }
+#conditions dt { display: flex; align-items: center; gap: 12px; color: var(--dim); }
+#conditions dt::before { content: ''; width: 5px; height: 20px; border-radius: 9px; background: var(--strip); }
+#conditions dd { font-weight: 600; }
+#conditions .wave { --strip: var(--wave-strip); }
+#conditions .wind { --strip: var(--wind-strip); }
+#conditions .period { --strip: var(--period-strip); }
 
 /* The board fills x 107.6-237.6, y 52.6-497.6 of the 350x550 canvas; show only that */
 .lamp { position: relative; width: 100%; aspect-ratio: 130 / 445; }
@@ -266,7 +273,7 @@ body > .legal-footer { padding-bottom: 24px; }
         text-align: center;
         gap: 18px;
     }
-    .lamp { width: 160px; }
+    .lamp { width: 136px; }
     section, .credit { grid-column: 2; }
     header + section { border-top: 0; }
     .sheet { margin: auto; border-radius: 22px; }
