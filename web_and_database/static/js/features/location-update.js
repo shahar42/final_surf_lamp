@@ -67,8 +67,8 @@ const LocationUpdate = {
         LEDDataFetcher.setDraining(true);
 
         // The server answers once the new beach's data has arrived
-        if (await saveSetting(DashboardConfig.API.UPDATE_LOCATION, { location: name }, null)) {
-            reopenDashboard(LAMP_WILL_UPDATE);
+        if (await saveSetting(DashboardConfig.API.UPDATE_LOCATION, { location: name })) {
+            reopenDashboard(`Saved. Your lamp will update within ${window.LAMP_FETCH_INTERVAL_MINUTES} minutes.`);
             return;
         }
         beachName.textContent = this.currentLocation;

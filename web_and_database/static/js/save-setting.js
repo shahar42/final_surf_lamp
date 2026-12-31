@@ -1,8 +1,7 @@
 /**
- * Saving a setting: one request, one message to the user.
+ * Saving a setting. Success is silent, because the control already shows it;
+ * only a failure gets a message.
  */
-
-const LAMP_WILL_UPDATE = `Saved. Your lamp will update within ${window.LAMP_FETCH_INTERVAL_MINUTES} minutes.`;
 
 const Toast = {
     timer: null,
@@ -28,27 +27,25 @@ const Toast = {
 };
 
 /**
- * Save a setting and tell the user how it went.
+ * Save a setting, and tell the user if it failed.
  * @returns {Promise<boolean>} false if it was not saved: the caller restores its control
  */
-async function saveSetting(url, body, message = LAMP_WILL_UPDATE) {
+async function saveSetting(url, body) {
     const result = await ApiClient.post(url, body);
     // An expired login redirects to the login page, which answers 200 without "success"
     const saved = result.ok && result.data.success === true;
-    if (saved) {
-        if (message) Toast.show(message);
-    } else {
+    if (!saved) {
         Toast.show(result.ok ? 'Not saved. Please refresh the page and log in again.' : result.data.message, true);
     }
     return saved;
 }
 
 /**
- * Open the dashboard again with fresh data, and show a message there.
+ * Open the dashboard again with fresh data, and show a message there if given.
  * Not reload(): browsers skip the cross-fade in dashboard.css on it.
  */
 function reopenDashboard(message) {
-    sessionStorage.setItem('dashboardMessage', message);
+    if (message) sessionStorage.setItem('dashboardMessage', message);
     window.location.replace(window.location.pathname);
 }
 

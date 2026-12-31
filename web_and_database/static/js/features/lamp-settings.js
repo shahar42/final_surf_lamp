@@ -10,8 +10,8 @@ const LampSettings = {
             saveSetting(api.UPDATE_BRIGHTNESS, { brightness: Number(value) }));
 
         this.bindChoice('unitChoice', config.inFeet ? 'feet' : 'meters', async value => {
-            const saved = await saveSetting(api.UPDATE_UNIT_PREFERENCE, { unit_preference: value }, null);
-            if (saved) reopenDashboard('Saved.');
+            const saved = await saveSetting(api.UPDATE_UNIT_PREFERENCE, { unit_preference: value });
+            if (saved) reopenDashboard();
             return saved;
         });
 
