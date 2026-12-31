@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 IMS_URL = "https://ims.gov.il/sites/default/files/ims_data/xml_files/imslasthour.xml"
 IMS_TZ = timezone(timedelta(hours=2))  # IMS reports in Israel standard (winter) time all year
 
-# IMS publishes about once an hour, so readings are normally 30-90 minutes old.
+# IMS publishes a reading every 10 minutes, about 30 minutes after measuring it.
 # In the December 2026 comparison a reading older than this was no more accurate
 # than the average of the forecast sources.
 MAX_READING_AGE = timedelta(minutes=100)
