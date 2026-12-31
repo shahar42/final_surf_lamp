@@ -6,8 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Surf Lamp - Register</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Primary Van Gogh favicon with cache-busting -->
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}?v=1" sizes="32x32">
 
@@ -21,7 +19,7 @@
     <meta name="theme-color" content="#022b36">
     <meta name="msapplication-TileColor" content="#022b36">
     <script src="{{ url_for('static', filename='js/theme-color-sync.js') }}"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    {% include 'partials/font.html' %}
     <!-- Global ocean color system -->
     <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
     <!-- Registration page styles -->

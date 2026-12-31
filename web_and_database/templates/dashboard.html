@@ -7,8 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Surf Lamp - Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.min.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Primary favicon -->
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}?v=2" sizes="32x32">
 
@@ -59,7 +57,7 @@
     <meta name="theme-color" content="#022b36">
     <meta name="msapplication-TileColor" content="#022b36">
     <script defer src="{{ url_for('static', filename='js/theme-color-sync.js') }}"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% include 'partials/font.html' %}
     <!-- Global ocean color system -->
     <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
     <!-- noUiSlider for range sliders -->
